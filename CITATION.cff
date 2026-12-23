@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "Please cite this manuscript if you use its results or accompanying verification code."
+type: "software"
+abstract: >-
+  Exact finite checks for memory-query lower bounds in first-order convex
+  minimization. The program tests supporting inequalities, prescribed ties,
+  reconstruction of oracle replies and finite examples of the geometric
+  estimates. The accompanying manuscript proves the asymptotic bounds.
+title: "Quadratic-to-Cubic Memory-Query Lower Bounds for First-Order Convex Optimization"
+authors:
+  - family-names: "Peng"
+    given-names: "Qian"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
+version: "1.0.0"
+date-released: "2026-12-24"
+license: "MIT"
+keywords:
+  - convex optimization
+  - oracle complexity
+  - memory lower bounds
+  - first-order methods
+  - randomized algorithms
+preferred-citation:
+  type: unpublished
+  abstract: >-
+    For globally convex 1-Lipschitz losses with a minimizer of norm below
+    one half, the minimum persistent memory for O(DL) deterministic
+    first-order queries is Θ(D²L) bits when L = log₂(1/ε) lies between
+    (2 + ν) log₂ D and 100D for fixed ν > 0. The paper also gives query
+    lower bounds at smaller memory budgets, for randomized algorithms
+    and for exact local information about smooth strictly convex losses.
+  title: "Quadratic-to-Cubic Memory-Query Lower Bounds for First-Order Convex Optimization"
+  authors:
+    - family-names: "Peng"
+      given-names: "Qian"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: "Wu"
+      given-names: "Peiwei"
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  version: "1.0.0"
+  date-released: "2026-12-24"
+  license: "CC-BY-4.0"

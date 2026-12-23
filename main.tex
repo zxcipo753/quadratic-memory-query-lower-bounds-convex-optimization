@@ -1,0 +1,2328 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=15pt,headsep=20pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{164A59}
+\definecolor{muted}{HTML}{4E6067}
+\usepackage{titlesec}
+\usepackage[unicode,colorlinks=true,allcolors=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Quadratic-to-Cubic Memory-Query Lower Bounds for First-Order Convex Optimization},
+ pdfauthor={Qian Peng and Peiwei Wu},pdfsubject={Oracle complexity and persistent memory}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Qian Peng and Peiwei Wu}
+\fancyhead[R]{\small\color{muted}Memory and first-order convex optimization}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.62em}{}
+\titlespacing*{\section}{0pt}{3.0ex plus .7ex minus .5ex}{1.45ex}
+\titlespacing*{\subsection}{0pt}{2.45ex plus .6ex minus .4ex}{.85ex}
+\setlist{leftmargin=1.8em,itemsep=.25em,topsep=.45em,parsep=0pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\jot}{4pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{corollary}{Corollary}
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\Roman{equation}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\epsD}{\varepsilon_D}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sect}[1]{\S\ref{#1}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\route}[2]{\noindent\hyperref[#1]{\textbf{\ref*{#1}}\enspace #2}\dotfill\pageref{#1}\par}
+
+\title{Quadratic-to-Cubic Memory-Query Lower Bounds for First-Order Convex Optimization}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 24, 2026}
+
+\begin{document}
+\makeatletter
+\let\fulltitle\@title
+\def\@title{\parbox{.80\linewidth}{\centering\fulltitle}}
+\makeatother
+\maketitle
+\begin{abstract}
+How much information must a convex optimizer carry between oracle calls?
+We study globally $1$-Lipschitz convex functions on $\RR^D$ with a minimizer
+in the open ball of radius $1/2$. Fix $\nu>0$. At precision
+$(2+\nu)\log_2 D\le L=\log_2(1/\eps)\le100D$, a deterministic algorithm retaining $m$ bits
+requires
+\[
+ \Omega_\nu\!\left(DL+\frac{D^3L^2}{m+D(L+\log^2 D)}\right)
+\]
+exact value-and-subgradient queries. The minimum memory for $O(DL)$
+calls is $\Theta_\nu(D^2L)$ bits. With $O(D\log^2 D)$ bits, deterministic
+algorithms require $\Omega_\nu(D^2)$ calls at accuracy $D^{-2-\nu}$ and
+$\Omega(D^2\log^2 D)$ at $\exp(-(\ln D)^2)$. At the latter accuracy even
+unrestricted randomization requires $\Omega(D^{3/2}\log^{3/2}D)$ calls.
+The high-precision bounds persist for strictly convex smooth losses with
+exact local access. Our construction places the useful part of a loss
+near the graph of a matrix. We control how many independent graph points
+a state can generate by reconstructing short computations from the winning
+pieces of their oracle replies.
+\end{abstract}
+
+\section*{The cost of an optimal query count}
+A cutting-plane method remembers a system of inequalities. A first-order
+iteration can instead carry little more than its current point. The cost
+of forgetting is particularly hard to quantify when a value and a
+subgradient arrive as exact real data and only the state between calls
+has a size limit. Even one reply can describe an entire row of a matrix.
+Which information from that reply will still be useful many calls later?
+
+We give a lower bound that tracks the required precision in both the
+number of calls and the number of bits. For example, at accuracy $e^{-D}$
+a deterministic algorithm with $D^2$ bits still needs $\Omega(D^3)$
+calls. To finish in $O(D^2)$ calls it needs $\Omega(D^3)$ bits, and
+that many suffice up to a constant factor. These bounds allow arbitrary
+encodings of the retained state.
+
+Woodworth and Srebro~\cite[\S4, Question 2]{WS} ask whether nearly linear
+memory permits a number of queries polynomial in the dimension at
+intermediate, superpolynomially fine accuracies. The scale $\epsD=\exp(-(\ln D)^2)$ lies
+in that range. Our lower bounds permit polynomials with larger
+exponents. \emph{The general existence question remains open.}
+
+\clearpage
+
+\pdfbookmark[1]{Model and principal results}{results}
+\section*{Model and principal results}
+Write $\ell=\lceil\log_2 D\rceil$, $L=\log_2(1/\eps)$,
+$R=\lfloor L/100\rfloor$ and $\epsD=\exp(-(\ln D)^2)$.
+All asymptotic statements are for sufficiently large $D$. A call at
+$x\in\RR^D$ returns $F(x)$ and one $g\in\partial F(x)$. The function is
+globally convex and $1$-Lipschitz in Euclidean norm. Some global minimizer
+$x_*$ has $\|x_*\|<1/2$. We require $F(\widehat x)-F(x_*)\le\eps$.
+The same lower bounds hold if queries and output are confined to the
+closed Euclidean unit ball. For nonsmooth losses the oracle uses a fixed
+choice at ties. In particular the bounds apply to algorithms required
+to work for all valid choices.
+
+Time is the query ordinal. The query and update maps have access to
+the current state (at most $2^m$ possibilities), time, fixed parameters
+and an independent read-only random tape. An update may use the entire
+reply and unlimited temporary computation. Only the state persists,
+including any input-dependent tape-head position. The final state,
+time, parameters and tape determine the output. Allowing direct use of
+the last reply costs only $O(\ell)$ extra bits in our lower-bound
+arguments (\sect{matrix}). Extend all maps arbitrarily to inconsistent
+simulated histories. We impose a worst-case query cap $Q$ and require
+success on every input, with well-defined probability at least $2/3$
+for randomized algorithms.
+
+\begin{theorem}[Precision and persistent memory]\label{th:main}
+For $\ell\le R\le D$ and every $m\ge0$, deterministic algorithms require
+\begin{equation}\label{eq:main}
+ Q=\Omega\!\left(DR+\frac{D^3R^2}{m+D(R+\ell^2)}\right).
+\end{equation}
+The same bound holds with $O(\log D)$ random bits if
+$(1+m/(DR))\ell=o(D)$. For any fixed $\nu>0$, throughout
+\[
+       (2+\nu)\log_2D\le L\le100D
+\]
+one may replace $R$ by $L$ in the bound and the memory condition, with
+constants depending on $\nu$. For deterministic algorithms the memory
+order necessary and sufficient for $O(DL)$ calls in this range is
+$\Theta_\nu(D^2L)$ bits.
+
+Each of these lower bounds holds also on strictly convex
+$C^\infty$ losses when a call supplies the entire function on a small
+ball about the query. For example in \eqref{eq:main} put
+$k=\lceil1000(1+m/(DR))\rceil$ and $u=2^{-C(kR+\ell^2)}$.
+A radius $u/2$ and a gradient Lipschitz bound $13D/u$ suffice, for $C$
+large enough. Here and below constants for a polynomial number of tapes
+may depend on its degree. The local oracle includes access to every
+derivative. The smoothness bound can grow rapidly with dimension.
+\end{theorem}
+
+\begin{corollary}[Three precision scales]\label{cor:regimes}
+At $\epsD$, for every deterministic memory budget,
+\[
+ Q=\Omega\!\left(D\ell^2+\frac{D^3\ell^4}{m+D\ell^2}\right).
+\]
+In particular $m=O(D\ell^2)$ forces $\Omega(D^2\ell^2)$ calls, and
+$O(D\ell^2)$ calls require $\Omega(D^2\ell^2)$ bits.
+At $\eps=D^{-2-\nu}$, $m=O(D\ell^2)$ forces $\Omega_\nu(D^2)$ calls.
+At $\eps=e^{-D}$, $m=O(D^2)$ forces $\Omega(D^3)$ calls.
+All three query bounds at the indicated small budgets allow $O(\log D)$
+random bits.
+\end{corollary}
+
+\noindent
+These follow by substitution. For the threshold, multiplying out the
+second term gives $m+D(L+\ell^2)=\Omega_\nu(D^2L)$, and the additive
+term on the left is $o(D^2L)$. We prove sufficiency in \sect{upper}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Accuracy & Optimal deterministic query order & Memory at that order\\
+\midrule
+$D^{-2-\nu}$ & $\Theta_\nu(D\ell)$ & $\Theta_\nu(D^2\ell)$\\
+$\exp(-(\ln D)^2)$ & $\Theta(D\ell^2)$ & $\Theta(D^2\ell^2)$\\
+$\exp(-D)$ & $\Theta(D^2)$ & $\Theta(D^3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage
+\pdfbookmark[1]{Unrestricted randomness and coarser tolerances}{randomized}
+\begin{theorem}[Unrestricted randomness and coarser tolerances]\label{th:rand}
+Put $K=1+m/(D\ell^2)$. At $\epsD$, if $K=o(D)$, arbitrary random tapes
+still require
+\begin{equation}\label{eq:rand}
+       Q=\Omega\!\left(\frac{D^{3/2}\ell^2}{K\sqrt{K+\ell}}\right).
+\end{equation}
+This includes $\Omega(D^{3/2}\ell^{3/2})$ at $m=O(D\ell^2)$. The bound
+also holds for smooth strictly convex losses with the local access
+specified in \sect{smooth}.
+
+For $Z=1/(\eps\sqrt D)\to\infty$ and
+$k_0=\max\{\ell,\lceil m/D\rceil\}=o(D)$, the first-order bound is
+\begin{equation}\label{eq:coarser}
+       Q_{\rm rand}=\Omega\!\left(\frac{D}{k_0}
+             \min\{\sqrt{D/k_0},Z^{2/3}\}\right).
+\end{equation}
+For comparison, let $1\le P\le\ell$ be integral, $K_P=1+m/(DP)$ and
+$M_P=\min\{D/\ell,(2^{-P}Z)^{2/3}\}$. If $K_P=o(M_P)$, then
+\begin{equation}\label{eq:coarsed}
+       Q_{\rm det}=\Omega\!\left(\frac{DP}{K_P\ell}M_P\right).
+\end{equation}
+\end{theorem}
+
+For $m=O(D\ell^2)$ and $\eps=D^{-1/2-t}$ with fixed $t>0$, take $P=1$.
+Up to powers of $\log D$, the exponents in \eqref{eq:coarsed}
+and \eqref{eq:coarser} are respectively
+\[
+       1+\min\{2t/3,1\},\qquad 1+\min\{2t/3,1/2\}.
+\]
+Thus the quadratic exponent is already visible at $t=3/2$.
+For $t>3/2$, \eqref{polyresult} removes the logarithmic loss
+in the deterministic bound.
+
+\section*{What the bounds resolve}
+Classical oracle complexity studies the information in successive
+answers~\cite{NY}. With a bound on the state between calls, Marsden,
+Sharan, Sidford and Valiant~\cite{MSSV} proved a polynomial query penalty
+for randomized methods at small memory. Blanchard, Zhang and
+Jaillet~\cite{BZJlow} proved a deterministic penalty throughout
+polynomially subquadratic space.
+
+\topic{Precision on both axes}
+Blanchard, Zhang and Jaillet~\cite[Theorem~3.3 and Appendix~C]{BZJup}
+already include $\ln(1/\eps)$ in both memory and query bounds. Here
+are their stated alternatives on the unit ball for sufficiently small
+inverse-polynomial or finer tolerances and $0\le\delta\le1$.
+Write $L'=\ln(1/\eps)$. Either memory reaches the middle column or
+the query lower bound on the right applies. The tilde hides powers
+of $\ln D$.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem and algorithm & Memory in bits & Query lower bound\\
+\midrule
+Minimization, deterministic & $D^{2-\delta}L'$ & $\widetilde\Omega(D^{1+\delta/3}L')$\\
+Minimization, randomized & $D^{5/4-\delta}L'$ & $\widetilde\Omega(D^{1+4\delta/3}L')$\\
+Separation feasibility, deterministic & $D^{2-\delta}L'$ & $\widetilde\Omega(D^{1+\delta}L')$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Their Appendix~C refines the row discretization and uses rescaling
+to gain a factor $L'/\ln D$ in queries. It works out the randomized
+case (Theorem~C.5, $\eps\le D^{-8}$) and sketches the extension to
+adaptive constructions immediately afterward.
+
+At $\eps=e^{-D}$ and $m=O(D^2)$, take $\delta=1-\gamma$ for fixed
+$0<\gamma<1$. The deterministic minimization row already gives
+$\widetilde\Omega(D^{7/3-\gamma/3})$ calls since the memory threshold
+is $D^{2+\gamma}$. Theorem~\ref{th:main} gives $\Omega(D^3)$ here.
+At $L\asymp\ell^2$ it also detects every saving $m=o(D^2L)$, however
+slowly $m/(D^2L)$ tends to zero. The earlier alternatives with
+logarithmic losses do not force $Q/(DL)\to\infty$ for all such savings.
+
+\topic{Randomization and accuracy}
+At $\eps=\exp(-\log^5 D)$, Chen and Peng~\cite[Theorem~1.1]{CP}
+prove that for fixed $0<\delta<1$ randomized minimization requires
+$\Omega(D^{2-\delta})$ bits or $\Omega(D^{1+\delta/6-o(1)})$ queries.
+A lower bound at that finer tolerance need not hold at $\epsD$.
+
+Menart, Nikolov and Shamir~\cite[Theorems~1 and~2]{MNS} state the
+following bounds at polynomial accuracies for first-order minimization
+on the unit ball. Both assume $m\ge D\log D$. Their randomized result
+gives failure probability at least $1-O(1/D)$ on a hard instance.
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Algorithm & Accuracy & Upper limit on $m$ & Stated query lower bound\\
+\midrule
+Deterministic & $1/(4D^{6.5})$ & $D^2/(128\log D)$
+ & $\displaystyle\Omega\!\left(\frac{\min\{D^{8/5},D^{8/3}/m^{2/3}\}}{\log D}\right)$\\[6pt]
+Randomized & $D^{-7}$ & $D^2/(256\log D)$
+ & $\displaystyle\Omega\!\left(\frac{D^2}{\sqrt m\log D}\right)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the unit ball, take $m=\Theta(D\ell^2)$.
+At their deterministic tolerance \eqref{polyresult} gives $\Omega(D^2)$
+against $\Omega(D^{8/5}/\ell)$. At $\epsD$ their randomized lower bound
+still applies by monotonicity and gives $\Omega(D^{3/2}/\ell^2)$.
+Equation~\eqref{eq:rand} gains a factor $\ell^{7/2}$ in the displayed
+rates at this finer tolerance. At $D^{-7}$, \eqref{eq:coarser} gives
+only $\Omega(D^{3/2}/\ell^3)$ at the same memory.
+At $m=D^{8/5}$ and $\epsD$ both of their bounds are stronger.
+Ignoring logarithms, their deterministic and randomized powers are
+$8/5$ and $6/5$, whereas \eqref{eq:main} and \eqref{eq:rand} give
+$7/5$ and $3/5$. The full tradeoff remains open.
+
+Blanchard~\cite{B} and Yu and Blanchard~\cite[Theorem~1]{YB} study
+feasibility with separation oracles, the latter at $\eps\le e^{-D}$.
+A separator need only exclude a query while preserving a feasible
+body. In minimization the values at \emph{all} earlier queries must
+remain correct after the last supporting plane has been chosen.
+None of these comparison results is a premise of our proofs.
+
+\pdfbookmark[1]{Guide to the proof}{roadmap}
+\section*{Guide to the proof}
+\route{graph}{Graph constraints and the cost of independent queries}
+\route{simple}{Public lists and a proof at one scale}
+\route{steps}{Orthogonal steps and preservation across scales}
+\route{slices}{Simultaneous selection and the memory threshold}
+\route{mark}{A common subspace before the next random choice}
+\route{directions}{A distribution of orthogonal directions}
+\route{high}{High precision with unrestricted randomness}
+\route{low}{Normalized tests at coarser accuracy}
+\route{smooth}{Exact neighborhoods and smooth strictly convex losses}
+\noindent\hyperref[ledger]{\textbf{Appendix~\ref*{ledger}}\enspace Finite verification ledger}\dotfill\pageref{ledger}\par
+
+\medskip
+The proof separates two questions. How many different directions can a
+short computation reach close to a hidden graph? How can we keep all
+replies consistent while these directions are discovered? The first is
+a volume estimate for a fixed guess of the state and the rows read. The
+second requires a construction that depends on the supply of randomness.
+Sections~\ref{simple}--\ref{slices} construct a loss against one algorithm
+or a polynomial number of tapes. Sections~\ref{mark}--\ref{low} instead
+draw a loss independently of the tape. Section~\ref{smooth} treats
+local information for both constructions.
+
+
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\section{Graph constraints and the cost of independent queries}\label{graph}
+Let $n=\lfloor D/2\rfloor$, $r=D-n$ and $x=(y,z)\in\RR^n\times\RR^r$.
+The basic form of the objective is
+\begin{equation}\label{template}
+ F(x)=\tfrac12\max\{0,\ \|x\|-1/2,\ G(x),\ \sigma\Phi(y)\},
+ \qquad G(x)=\|z-Ay\|_\infty .
+\end{equation}
+Here $A$ is $r$ by $n$, $\|A\|_{\op}\le1/2$ and $0<\sigma<1/4$.
+A graph row has slopes $\pm(-A_j,e_j)$, where we identify row vectors
+with their transposes as needed. Their norms are at most $\sqrt5/2$.
+Our hidden functions $\Phi$ are convex, $1$-Lipschitz and bounded above
+by $1+\|y\|$. Thus $F$ is globally $1$-Lipschitz. Outside the unit ball
+the radial score dominates the hidden part. If $\Phi(y_*)\le0$ and
+$\|y_*\|\le1/4$, then $x_*=(y_*,Ay_*)$ has norm at most $\sqrt5/8$
+and attains zero.
+
+Use the order displayed to break outer ties. In $G$ prefer the least
+maximizing row, then a fixed first sign. In $\Phi$ prefer affine scores
+to the support functions introduced later and use increasing frame,
+stage and list indices within each type. Take the gradient of the
+winning affine score or a specified supporting slope of the winning
+term, with the factors in \eqref{template}. For the radial norm at zero use the zero subgradient. Each such vector supports the whole maximum.
+Time-dependent constructions below will end with one ordered collection
+of pieces that gives the complete transcript.
+
+\topic{Why two blocks of coordinates}
+At $x=(0,e_j/4)$ the graph term alone can reveal the entire row $A_j$.
+On the graph, however, the useful slopes have zero $z$ component and
+involve no product by $A$ or $A^\top$. Once a short record identifies
+the winning hidden piece, we can recover its exact value and slope
+without the unseen rows. This remains true if the algorithm used a
+complicated summary of all rows to get to the start of the record.
+
+\subsection{A countable matrix distribution}\label{matrix}
+Take $A$ to be a matrix of independent $N(0,1/(400D))$ entries rounded
+to the nearest multiple of $\Delta\le D^{-10}$ with fixed ties.
+For $0<d\le1$ a unit sphere in dimension $j$ has a $d$-net of size
+at most $(1+2/d)^j$. Indeed the open balls of radius $d/2$ around a
+maximal $d$-separated set are disjoint in a ball of radius $1+d/2$.
+On two $1/4$-nets, the probability that any unrounded bilinear form
+exceeds $1/5$ in absolute value is at most $2\cdot9^D e^{-8D}$, by
+the Gaussian exponential moment. Approximating each argument in turn
+bounds the operator norm by twice the net maximum. Rounding costs at
+most $D\Delta$ in Frobenius norm. Hence
+\begin{equation}\label{goodnorm}
+                     \Pr\{\|A\|_{\op}>1/2\}=o(1).
+\end{equation}
+All row probabilities below are computed \emph{before} imposing this
+norm event. In the fixed distribution we use the zero function if the
+norm test fails, with a smooth substitute specified in \sect{convolution}. The rounded matrix has countable support, as do all
+subsequent input choices. For a fixed tape no regularity of the
+algorithm as a function of a real query or a real reply is required.
+
+\topic{Testing the output}
+For a polynomial horizon of $H$ tested points, suppose the algorithm
+makes at most $H-1$ calls. On halting, freeze its state and save a flag
+and the query ordinal in $O(\ell)$ extra bits. Use the decoded output
+at all remaining positions. A construction on which every tested point
+fails therefore rules out such a cap.
+
+The same counts allow an unrestricted output map of the preterminal
+state, time, tape and last reply.
+At a halting call keep the state \emph{entering} that call and its
+ordinal, reusing the state space. Fill any intervening positions with
+a fixed query. Repeat the halting query at position $H-1$ and apply the
+output map to the fresh reply to obtain point $H$. If the original
+halting call is already at $H-1$, use its reply directly. On the
+completed fixed oracle the repeated reply is identical, even at a tie.
+The two positions lie in the same final block or interval since
+$T\to\infty$ in every state count. Thus a replay can compute the last
+point within that block without storing a real reply across a boundary.
+Only the flag and ordinal add bits, absorbed in the auxiliary charges.
+An algorithm making no call already has a state-decoded output. The
+graph-free argument imposes no state bound.
+
+\subsection{What a fixed guess costs}
+\begin{lemma}[Row estimate]\label{row}
+Fix a family of at most $2^B$ descriptions with a fixed decoder.
+Each description nominates at most $q$ rows of $A$. From that
+description, the nominated rows and auxiliary data independent of $A$,
+the decoder produces $k$ pairs $(Y_j,Z_j)\in\RR^n\times\RR^r$.
+Require that $\|Y_j\|\le M_0$, each successive distance from the span
+of predecessors exceed $\eta$, and
+\[
+     \|Z_j-AY_j\|_\infty\le2\sigma,\qquad
+     \sqrt n\,\Delta M_0\le\sigma .
+\]
+If $120\sqrt D\,\sigma/\eta\le1$, the probability of the existence of
+such a description is at most
+\begin{equation}\label{rowestimate}
+              2^B (120\sqrt D\,\sigma/\eta)^{k(r-q)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix the independent data and one description, and expose its nominated
+rows. Discard the description if the length or distance tests fail. The matrix $Y=[Y_1\ \cdots\ Y_k]$ satisfies
+$\det(Y^\top Y)^{1/2}>\eta^k$ by Gram--Schmidt. For an unexposed,
+unrounded row $a$, the law of $Y^\top a$ is centered Gaussian with
+covariance $Y^\top Y/(400D)$. Its density is bounded by
+$(20\sqrt{D/(2\pi)})^k/\sqrt{\det(Y^\top Y)}$ by a linear change of
+variables. Rounding changes each coordinate by at most $\sigma$.
+Consequently the products have to lie in a specified cube of side
+$6\sigma$. Multiply its volume by the density bound and use independence
+over the remaining rows. A union bound proves \eqref{rowestimate}.
+\end{proof}
+
+Our records use fixed fields with null entries for unused positions.
+A description need not be consistent with any actual run. In particular
+we guess the initial state, and never condition on the event that the
+algorithm really reached it. A one-bit example explains the distinction.
+If a state stores the parity of two independent fair bits, the state
+alone says nothing about the second bit. Observing the first bit as
+well determines the second. In a replay, conditioning on the state
+could similarly destroy the independence of the remaining rows.
+
+\section{Public lists and a proof at one scale}\label{simple}
+Menart, Nikolov and Shamir's marked subspace game with a
+hint~\cite[\S3]{MNS} asks whether a player can find a vector nearly
+orthogonal to the matrix rows yet far from a marked subspace.
+We use the same geometric idea.
+A \emph{mark} is a subspace that approximates the informative query
+directions to a specified tolerance. Here the constraint is proximity
+to the graph of $A$, and a record of the winners lets us reconstruct
+a run without storing its mark. A \emph{stage}
+is a period with the same mark and the same new collection of affine
+scores. When a query escapes the mark, we enlarge it before answering.
+A stage may offer a different slope for every point of a fine net.
+Only the winning slope has to be recorded at a point query.
+
+We first develop this construction for \eqref{eq:coarsed}. Its shorter
+sequence of stages permits a simple choice of directions.
+Sections~\ref{steps} and~\ref{slices} keep the rule for recording
+inequalities and change how we choose directions.
+
+\subsection{Changing a Gaussian mean}\label{change}
+Let $V\sim N(0,I/n)$ and $Z_0\sim N(0,I/(nb))$ be independent in any
+dimension at most $n$, with $b\ge1$. Put $\mu_b=\mathcal L(Z_0-V)$.
+For measurable $A_0$ of $\mu_b$-mass at least $p/2$ let
+$f(v)=\Pr\{Z_0-v\in A_0\}$. Then
+\begin{equation}\label{shift}
+ \Pr\{f(V)\ge p/4\}\ge p/4,\qquad
+ f(v)\ge f(w)^2\exp(-nb\|v-w\|^2).
+\end{equation}
+The first assertion uses $0\le f\le1$ and its mean. For the second,
+write $f(w)$ as an integral against the law centered at $-v$.
+Completing the square gives second moment $\exp(nb\|v-w\|^2)$ for the
+density ratio, so Cauchy--Schwarz proves \eqref{shift}.
+
+Here are the probability estimates used throughout. For a $1$-Lipschitz
+$h$, each tail of $h(V)$ at distance $t$ from its mean is bounded by
+$\exp(-2nt^2/\pi^2)$. Indeed take an independent copy $V'$ and use
+Jensen to bound the centered moment generating function by that of
+$h(V)-h(V')$. Along $X_\theta=V'\cos\theta+V\sin\theta$, integrate
+$\nabla h(X_\theta)^\top X'_\theta$ from $0$ to $\pi/2$. Jensen for the
+uniform average over this interval and independence of $X_\theta$ and
+$X'_\theta$ bound the moment at parameter $s$ by
+$\exp(\pi^2 s^2/(8n))$. Smooth convolution with kernels of shrinking
+compact support approximates any Lipschitz $h$ uniformly, preserving
+the Lipschitz bound. Optimize in $s$ for the two tails. We will also
+use $\EE e^{t\|G_d\|^2}=(1-2t)^{-d/2}$ for a standard Gaussian in
+dimension $d$, obtained by integrating its density for $t<1/2$.
+Markov's inequality at fixed positive or negative $t$ gives exponential
+tails for any fixed proportional deviation of $\|G_d\|^2$ from $d$.
+
+Apply the first estimate to distance from $\{w:f(w)\ge p/4\}$. The
+lower tail and the atom at zero bound the mean by
+$\pi\sqrt{\ln(4/p)/(2n)}$. The upper tail and \eqref{shift} now give,
+for $s\ge1$, with an absolute $C$,
+\begin{equation}\label{hit}
+  \Pr_V\{ f(V)< \exp[-Cb(\ln(4/p)+s)]\}\le e^{-s}.
+\end{equation}
+This remains true for a projection onto a subspace, with the original
+denominator $n$ in the variance.
+
+\subsection{One direction for many tests}\label{listsA}
+Set $c=10^{-9}$, $p=D^{-10}$, $\lambda=400\ell$, and take
+$1\le N\le cn/\ell$, $k\ell=o(D)$. A public list is a fixed finite
+set of vectors indexed before $A$ or any run is chosen.
+\begin{lemma}\label{simplelist}
+There are two public lists with $O(k\ell)$ bits per index. Every first
+entry $v$ and second entry $r'$ satisfy
+\[
+          3/4\le\|v\|^2\le4,\qquad \|r'\|\le2,\qquad
+                         |v^\top r'|\le1/8.
+\]
+Consider $\|S\|\le\sqrt{5N}$, at most $D^3$ vectors $g_j$ of norm at
+most four with probability weights $w_j$, and at most $(4D^8)^k$ sets
+of $\mu_1$-mass at least $p$. Each set is the intersection of the
+closed radius-four ball with at most $D^4$ closed halfspaces.
+One can choose a common first entry $v$ such that
+\begin{equation}\label{simplemoment}
+       |v^\top S|\le1/16,\qquad
+       \sum_j w_j e^{\lambda g_j^\top v}\le e^{16\lambda^2/n},
+\end{equation}
+and each set contains $r'-v$ for some second entry $r'$. An empty
+weighted family imposes no condition.
+\end{lemma}
+\begin{proof}
+We first reduce to a finite family of inputs. Normalize each nontrivial
+halfspace as an upper bound with a unit normal and threshold in
+$[-4,4]$, discarding vacuous constraints. Partition the coefficients
+and thresholds at mesh $D^{-40}$. Keep one actual tuple per occupied
+cell and tighten each of its thresholds by $D^{-37}$. Membership on
+the ball then implies membership for every tuple in that cell since
+$4\sqrt n D^{-40}+D^{-40}<D^{-37}$. A unit projection has density at
+most $\sqrt n$, so even $D^4$ such losses cost less than $p/2$.
+Include $S$, the vectors and weights at mesh $D^{-100000}$, with
+lengths recorded separately. For $\|v\|\le2$ the variation of the
+weighted sum is $o(\lambda^2/n)$ by $e^{8\lambda}\le D^{5000}$ for
+large $D$. The scalar product changes by $o(1)$. A single set uses
+$O(D^5)$ coordinates. The logarithm of the total number of cells is
+$D^{O(k)}$.
+
+For a fixed representative use \eqref{hit} with $b=1$,
+$s=40k\ln D$. Except with probability $(4D^8)^kD^{-40k}$, every
+tightened set has conditional probability at least $D^{-C_1 k}$.
+Also $\Pr\{|V^\top S|>1/32\}\le2e^{-n/(10240N)}$.
+The expected weighted sum is at most $e^{8\lambda^2/n}$, so the bound
+$e^{12\lambda^2/n}$ holds with probability at least
+$1-e^{-4\lambda^2/n}$. After the norm and other exceptions there is
+still success probability at least $D^{-2}$. These stricter inequalities
+allow transfer to the cell.
+
+Sample $D^{C_2 k}$ independent first entries. The miss probability for
+one tuple is at most $\exp(-D^{C_2 k-2})$, enough to cover every cell
+for $C_2$ large. Conditional on success, choose one good entry per cell
+and sample $D^{C_3 k}$ independent copies of $Z_0$. Each needed hit is
+missed with probability at most $\exp(-D^{(C_3-C_1)k})$. Choose $C_3$
+large and use the same union bound. The two norm bounds and all cross
+products hold with probability $1-o(1)$ by Gaussian tails and
+$\exp(O(k\ell))=\exp(o(n))$ pairs. Thus fixed lists exist.
+\end{proof}
+
+
+\subsection{Quantiles on a mark}\label{quantiles}
+The following argument will also apply with the smaller residual
+variance $1/(nb)$ used in \sect{steps}. Let $\mathcal K$ be the admissible
+set of slopes at the start of a stage. It lies in the radius-four ball
+and has $\mu_b$-mass at least $9/10$. For each point $u$ of a
+$D^{-8}$-net of the unit sphere of the mark $U$, take a cap
+\[
+       \mathcal K\cap\{g:g^\top u\ge q(u)\}
+       \quad\text{of mass }p,\qquad q(u)\ge1/(10\sqrt n).
+\]
+Such quantiles exist by continuity and the Gaussian mass above
+$1/(10\sqrt n)$, which is greater than $0.4$ before restricting to
+$\mathcal K$. For the zero space take just $\mathcal K$.
+Select one direction $v_i$ and hit each cap by a slope $g=r'-v_i$.
+Denote the set of hits by $\mathcal B_i$ and its support by
+$H_i(Y)=\max_{g\in\mathcal B_i}g^\top Y$. For several marks take their
+separate nets and the union of their hits.
+
+Suppose a local test vector $Y$ has
+$\|\Pi_U Y\|=d$ and $\|Y-du\|\le2h$ for an appropriate net point
+(the zero approximant suffices if $d=0$). Then
+\begin{align}
+ H_i(Y)&\ge d/(10\sqrt n)-8h, \nonumber\\
+ \mu_b\{g\in\mathcal K:g^\top Y>H_i(Y)+20h\}&\le p. \label{qmass}
+\end{align}
+Indeed, an offending slope must have $g^\top u>q(u)$ if $d>0$.
+For $d=0$ there are no offenders. We record
+$g^\top Y\le H_i(Y)+20h$ for \emph{every} eligible query, including
+ones answered by a public term. These inequalities constrain only
+subsequent stages. They always use the full original $\mathcal B_i$.
+For any completed history a first violated test bounds the mass lost
+to tests by their number times $p$, provided earlier defining constraints
+held. Equivalently one can intersect the tests successively, since the
+surviving set within a stage is contained in its starting set.
+
+\subsection{A common minimum with only the winners retained}
+In one frame of at most $N$ stages put
+\begin{equation}\label{local}
+ a=\frac1{64\sqrt N},\quad d_i=1-\frac{i}{2N},\qquad
+                 \phi_{i,g}(Y)=\frac{d_i}{8}(a+g^\top Y).
+\end{equation}
+The visible function $\Phi$ in \eqref{template} is the maximum of zero,
+all retained scores from earlier stages and the current scores.
+At the end of a stage retain just its scores that won an actual answer.
+An old winner remains available forever. Dropping the others preserves
+the selected value and tie choice at every preceding query as long as
+new scores are strictly below the then visible maximum. We verify this
+strict comparison below.
+
+In this subsection $b=1$. With $S_i=\sum_{j\le i}v_j$ and $S_0=0$,
+use the radius-four ball, the historical inequalities of
+\sect{quantiles} and all strips $|g^\top S_j|\le1/8$ for $j<i$
+to define $\mathcal K$ at stage $i$. Apply Lemma~\ref{simplelist}
+with $S=S_{i-1}$. Inductively $\|S_i\|^2\le5i$ by
+\eqref{simplemoment}, so a strip fails with probability at most
+$2e^{-n/(1280N)}$. With at most $D^3$ calls and stages, the total loss
+from the ball, strips and tests is at most
+\[
+      e^{-\Omega(n)}+2D^3e^{-n/(1280N)}+D^3p=o(1).
+\]
+This proves the mass induction and leaves fewer than $D^4$ halfspaces
+for each cap. These are measures under a fresh reference law on a
+fixed history.
+
+Give each previously retained slope $g$ from stage $j$ weight
+proportional to $\exp(\lambda g^\top(S_{i-1}-S_j))$. The sum of these
+exponentials grows by a factor at most $e^{16\lambda^2/n}$ at a step,
+and each new retained term starts at one. At the end it is at most
+$D^3e^{16\lambda^2 N/n}<e^{\lambda/8}$. Therefore, writing $S_{\rm end}$
+for the last sum and $g=r'-v_j$ for any retained slope,
+\begin{equation}\label{own}
+ g^\top S_{\rm end}
+ =g^\top S_{j-1}+g^\top v_j+g^\top(S_{\rm end}-S_j)
+ \le 1/8+(1/8-3/4)+1/8=-3/8.
+\end{equation}
+Thus $y_*=4aS_{\rm end}$ has norm at most $\sqrt5/16$ and all retained
+scores are negative there. This proves the zero minimum in
+\eqref{template}. A slope that was never retained need not obey
+\eqref{own}.
+
+\subsection{The block rule and the single-scale bound}\label{block}
+Take $P,K_P,M_P$ from \eqref{eq:coarsed}. Choose
+\begin{align*}
+ k&=\lceil1000 K_P\rceil,\quad
+ N=k\lfloor 10^{-12}M_P/k\rfloor,\quad
+ T=\lfloor c_0 DP/\ell\rfloor,\\
+ \alpha&=10^{-4}/N,\qquad
+ \sigma=10^{-6}\alpha\,2^{-P}/\sqrt D,\qquad \Delta=D^{-10}.
+\end{align*}
+Then $N=\Theta(M_P)$, $N\le cn/\ell$ and $k\ell=o(D)$.
+Use $N/k$ blocks of $T$ calls. Start each block with $U=0$ and a new
+stage, with indices increasing throughout the frame. A call is eligible
+if $\|x\|\le1$ and $G(x)\le2\sigma$. Before replying to it form
+\begin{equation}\label{scaleA}
+             s=\max\{a,G(x)/\sigma\}.
+\end{equation}
+If $\dist(y/s,U)>\alpha$, adjoin $y/s$ to $U$ and start a fresh
+stage using that span, before giving the reply. Stop before answering
+a proposed $k$th addition in any block. Up to a stop there are at most
+$k$ stages per block. Ineligible calls leave the mark unchanged.
+
+For an eligible reply, $Y=y$ is within $\alpha s$ of the mark and
+$D^{-8}\|y\|\le\alpha a$. Thus \eqref{qmass} applies with $h=\alpha s$.
+Write $V$ for the visible maximum before division by two in units of
+$\sigma$. If $s>a$ the graph gives $V\ge s$. Otherwise the current
+score gives $V\ge s/32$ since $H_i(y)\ge-8\alpha s$. A later score
+satisfies
+\begin{equation}\label{within}
+ \frac{d_j}{8}(a+g^\top y)
+ \le\frac{d_j}{d_i}V+\frac{20\alpha s}{8}
+ \le\left(1-\frac1{2N}+80\alpha\right)V<V .
+\end{equation}
+The decrease of the multiplier on the \emph{whole} affine function
+pays for the error even for large $s$. At ineligible queries the
+graph or radial term dominates since $\Phi(y)\le(a+4\|y\|)/8$.
+Thus all actual replies, including repeated points, agree by induction
+with the final maximum of retained pieces.
+
+\topic{Counting the winning pairs}
+A stop supplies $k$ columns $y/s$ at successive distances above
+$\alpha$. Guess the block, the state at its start and the witness
+positions, using $m+O(k\ell)$ bits. For every call guess a maximizing
+graph row, a winner type, and for an affine winner its stage and the
+two public indices. These cost $O(k\ell)$ bits per call.
+At the interrupted query the row suffices. Given the nominated rows
+the guesses reconstruct the exact replies, hence the queries and
+scales by the update maps. For instance an affine winner gives
+$\sigma d_i(a+g^\top y)/16$ and $(\sigma d_i g/16,0)$.
+The replay never reconstructs the mark, the losing pairs or the
+admissible set. For a repeated pair at two stages, the stage index
+resolves the different multipliers exactly.
+
+Use Lemma~\ref{row} with $(Y_j,Z_j)=(y,z)/s$, $M_0=1/a$,
+$\eta=\alpha$ and $q=T$. Rounding costs $\sqrt n\Delta/a\le\sigma$,
+and $120\sqrt D\,\sigma/\alpha\le2^{-P}$. Hence the stop probability
+is bounded by
+\[
+      2^{m+O(k\ell)+O(Tk\ell)-kP(r-T)}=2^{-\Omega(DkP)}.
+\]
+Indeed $m\le DkP/1000$ and $c_0$ is sufficiently small. Fix a matrix
+satisfying the norm bound with no stop, possible by \eqref{goodnorm}. Every tested point, including the output,
+has gap at least
+\[
+ \frac{\sigma a}{64}
+   =\frac{10^{-10}2^{-P}}{4096\sqrt D\,N^{3/2}}>4\eps,
+\]
+since $N\le10^{-12}(2^{-P}Z)^{2/3}$. Counting $TN/k$ calls proves
+\eqref{eq:coarsed}.
+
+\section{Orthogonal steps and preservation across scales}\label{steps}
+Two costs in the preceding argument prevent its direct iteration.
+The sum of exponentials grows too quickly over $\Theta(D)$ stages, and
+the constraints from many frames would cumulatively remove too much
+Gaussian mass. We shorten the second list entries and move toward the
+minimum by orthogonal steps. At a change of scale we dilate the old
+constraints. This allows future slopes to grow in old test directions
+just as the scores carrying them decrease.
+
+\subsection{Frames, strips and dilation}\label{dilate}
+Fix $1\le k\le cn/2$ and take
+\begin{equation}\label{frames}
+ B_0=\lfloor cn/k\rfloor,\quad N=k B_0,\quad
+ M=100,\quad \rho=2^{-12},\quad t_e=\rho^e,\quad
+ E=\lfloor R/12\rfloor .
+\end{equation}
+Frames are indexed by $0\le e<E$, each with $B_0$ blocks. Use
+\eqref{local}, restarting the stages at one in each frame.
+For $p_0$ polynomially many tapes take $b=\ell+\lceil\log_2p_0\rceil$.
+The deterministic case has $p_0=1$ and $b=\ell$. Use $p=2^{-10b}$
+and the law $\mu_b$ of \sect{change}. Within each frame we will choose
+orthonormal steps $u_i$, one per stage, and set $S_i=\sum_{j\le i}u_j$.
+
+Start frame zero with the radius-four ball. Start each later frame with
+\begin{equation}\label{dilation}
+      \mathcal K_{e,0}=\{g:\|g\|\le4\}\cap M\mathcal K_{e-1,\rm end}.
+\end{equation}
+At stage $i$ choose the step and all cap hits using the starting set
+$\mathcal K_{e,i-1}$. Keep $\mathcal B_i$ fixed while answering queries.
+For each eligible query charge the exceptional mass in \eqref{qmass}
+against that same starting set. Form $\mathcal K_{e,i}$ by intersecting
+it with the new strip $|g^\top S_i|\le1/8$ and all the stage's test
+halfspaces. These constraints apply only to future choices. In fact
+the new strip can exclude a current winner, which remains in the loss.
+Keep the last strip and all tests in $\mathcal K_{e,\rm end}$ even
+when the frame ends early. The sets are closed and convex, and the
+older ball constraints are redundant.
+
+\begin{lemma}\label{massB}
+Every starting and terminal set, and each intermediate admissible set,
+has $\mu_b$-mass at least $9/10$, provided that the steps are orthonormal
+and at most $p_0D^3$ tests are recorded, with $p_0=1$ in the deterministic case.
+\end{lemma}
+\begin{proof}
+A closed convex set $\mathcal K$ of such mass contains the radius
+$1/(2\sqrt n)$ ball about zero. Otherwise the hyperplane perpendicular
+to the segment from an excluded point to its nearest point in the set
+would bound the mass by $\Pr\{N(0,1)\le1/2\}<9/10$.
+Since $M\mathcal K=\mathcal K+(M-1)\mathcal K$, dilation includes the
+$(M-1)/(2\sqrt n)$ neighborhood. For variance at most $2/n$ the
+distance to $\mathcal K$ has mean at most
+$\pi\sqrt{\ln(10/9)/n}$ and one-sided tails $e^{-nt^2/\pi^2}$
+by \sect{change}. Thus the dilated set misses mass less than $10^{-3}$.
+
+For a realized sequence of $j\le N$ steps, take a fresh $g\sim\mu_b$.
+The increments $g^\top u_i$ are independent and centered. Split according
+to the first crossing of $1/8$ in absolute value. Conditional on each
+crossing time and the increments so far, the expected final square is
+at least $1/64$. Consequently
+\begin{equation}\label{maximal}
+ \Pr\left\{\max_{i\le j}|g^\top S_i|>1/8\right\}
+ \le64(1+1/b)j/n\le128c .
+\end{equation}
+The radius-four exception is exponentially small and the tests together
+cost at most $p_0D^3p=o(1)$ by \eqref{qmass}. Adding these losses
+to the dilation loss proves the induction, including truncated frames.
+\end{proof}
+
+
+\subsection{Orthogonal steps and the energy estimate}\label{energy}
+We need one $v_i$ of norm at most two per stage, with all cap hits
+of the form $g=r'-v_i$, $\|r'\|\le2/\sqrt b$. Write $\mathcal V_h$
+for the directions used $h$ frames ago, one per stage, including
+directions without retained scores. Within the current frame define
+\[
+     J(S)=\sum_{h\ge1}4^{-h}\sum_{v\in\mathcal V_h}(v^\top S)^2 .
+\]
+Form $P_i$ as the span of earlier $u_j,v_j$ in this frame and
+every old $v\in\mathcal V_h$ for which $|v^\top S_{i-1}|\ge2^h$.
+For one mark we may also include its whole subspace of dimension
+at most $k$. Require
+\begin{equation}\label{step}
+ u_i=\frac{\Pi_{P_i^\perp}v_i}{\|\Pi_{P_i^\perp}v_i\|},
+ \qquad \|\Pi_{P_i^\perp}v_i\|\ge3/4.
+\end{equation}
+If $J(S_{i-1})\le2N$ then at most $2N$ old directions qualify.
+Thus $\dim P_i\le4N+k<n/10$. Once a projection crosses its threshold
+it stays fixed, since the next steps are orthogonal to its direction.
+The overshoot is at most two. In particular throughout the frame
+\begin{equation}\label{freeze}
+                |v^\top S_i|\le2^h+2\le2^{h+1}
+                  \qquad (v\in\mathcal V_h).
+\end{equation}
+
+Put $\lambda=400b$ and $\beta=16\lambda^2/(nb)$. Let $\Psi_i$ sum one
+quantity per retained score. Use $\exp(\lambda (r')^\top(S_i-S_j))$
+for a score from stage $j\le i$ of this frame and
+$\exp(\lambda (r')^\top S_i)$ for an older score. Thus old terms
+restart at one. Introduce
+\[
+       \mathcal E_i=J(S_i)+N2^{-4b} e^{-i\beta}\Psi_i .
+\]
+At step $i$ we impose
+\begin{equation}\label{energyreq}
+                    \mathcal E_i^{\rm pre}\le\mathcal E_{i-1}+1 ,
+\end{equation}
+where the left side precedes insertion of the stage's new retained terms.
+
+\begin{lemma}\label{energyselection}
+Suppose the number of retained scores is at most $p_0 D^3\le 2^{3b}$.
+With \eqref{step} and \eqref{energyreq}, one has $\mathcal E_i\le2N$
+and $\Psi_{\rm end}<e^{\lambda/8}$. For any fixed admissible previous
+data with $\mathcal E_{i-1}\le2N$, a draw $V\sim N(0,I/n)$ satisfies
+$\|V\|\le2$, \eqref{step} with $4/5$ and \eqref{energyreq} with $1/2$
+in place of $1$, jointly with probability at least $2D^{-2}$.
+\end{lemma}
+\begin{proof}
+The initial terms and all insertions together cost at most $N2^{-b}$,
+so $\mathcal E_i\le i+N2^{-b}$. It follows that
+$\Psi_{\rm end}\le2^{4b+1}e^{N\beta}<e^{\lambda/8}$ since
+$N\le10^{-9}n$.
+
+For the selection assertion, the normalized projection of $V$ is uniform
+on the sphere in dimension $d=n-\dim P_i$. For a unit uniform $u$ on
+this sphere and any vector $w$,
+\[
+ \EE e^{t w^\top u}\le e^{t^2\|w\|^2/(2d)}.
+\]
+Indeed the odd moments vanish. Dividing the moments of a Gaussian
+coordinate by the independent radial moments gives even moments
+$(2j-1)!!/[d(d+2)\cdots(d+2j-2)]$ in a unit direction of the subspace.
+Summing the exponential series gives the inequality.
+In particular each exponential grows in expectation by at most
+$e^\beta$. Since the increment in $S$ is centered,
+\[
+ \EE J(S_{i-1}+u)-J(S_{i-1})
+ \le \frac2n\sum_{h\ge1}4^{-h}4N \le3N/n .
+\]
+Thus $\EE\mathcal E_i^{\rm pre}\le\mathcal E_{i-1}+3c$.
+Markov's inequality leaves probability at least
+$(1/2-3c)/(2N+1)$ for the stricter energy bound. The two norm
+exceptions cost $e^{-\Omega(n)}$, by $\dim P_i\le4N+k$ and
+\sect{change}. This proves the assertion.
+\end{proof}
+
+We have only established the probability of the step conditions.
+Section~\ref{slices} combines them with \emph{all} required cap hits for a
+common first entry. In particular, the residuals $r'$ need satisfy
+the energy condition only in subsequent steps, when they are known.
+
+\subsection{The terminal point and exact intercepts}\label{intercept}
+At the end of frame $e$ set
+\begin{equation}\label{centers}
+ y_e^*=4a S_{\rm end},\qquad b_0'=0,\qquad b_{e+1}'=b_e'+t_e y_e^*,
+ \qquad Y_e=(y-b_e')/t_e .
+\end{equation}
+We have $\|y_e^*\|\le1/16$ and $\|b_e'\|\le1/(16(1-\rho))$.
+For a retained slope $g=r'-v_j$ in this frame the earlier strip bounds
+$g^\top S_{j-1}$ by $1/8$. Moreover
+$g^\top u_j\le2/\sqrt b-3/4\le-5/8$ eventually. The subsequent
+contribution is at most $1/8$ by orthogonality to $v_j$ and
+Lemma~\ref{energyselection}. Hence $g^\top S_{\rm end}\le-3/8$.
+For any retained slope of age $h$, \eqref{freeze} and the same
+exponential bound give $g^\top S_{\rm end}\le2^{h+1}+1/8$.
+At $y=b_E'$ the contribution of a score's own frame to $g^\top Y_e$
+is at most $-3a/2$ and that of later frames is bounded by
+\[
+                 4a\sum_{h\ge1}\rho^h(2^{h+1}+1/8)<a/4 .
+\]
+Thus the nominal affine score $t_e^2\phi_{i,g}(Y_e)$ is negative there.
+
+A description of the previous centers could be quite long. We round
+the intercept in the \emph{definition} of the objective. With
+$\omega=2^{-8R}$ replace each nominal score by
+\begin{equation}\label{rounded}
+ \psi_{e,i,g}(y)=\frac{t_e d_i}{8}g^\top y+\omega I_{e,i,g},
+ \qquad
+ I_{e,i,g}=\left\lfloor
+      \frac{t_e^2 d_i a-t_e d_i g^\top b_e'}{8\omega}
+                  \right\rfloor .
+\end{equation}
+Use these scores from the first call, including in the winner rule.
+The loss in a score is in $[0,\omega)$ and the signed integer takes
+$O(R)$ bits. The historical tests still use the nominal supports.
+Define $\Phi$ as the maximum of zero and the retained $\psi_{e,i,g}$,
+temporarily including all current scores while a stage is open.
+It is convex, has slopes of norm at most $1/2$, and is at most
+$a/8+(\|y\|+1/3)/2$. With \eqref{template} this gives the desired
+regularity and a zero minimum at $(b_E',Ab_E')$.
+
+\subsection{Protecting exact replies at all scales}\label{protect}
+Use
+\begin{equation}\label{precise}
+       \Delta=2^{-20R},\quad \sigma=2^{-16R},\quad \eta=2^{-12R}.
+\end{equation}
+A block starts with $U=\operatorname{span}(b_e')$. As in \sect{block},
+start a new stage there. On eligible calls adjoin the raw $y$ precisely
+when its distance from $U$ exceeds $\eta$, changing stage before the
+reply and stopping at a proposed $k$th addition. The eligibility test
+is still $\|x\|\le1$, $G(x)\le2\sigma$. Since $t_e\ge2^{-R}$,
+$Y=Y_e$ is within $D^{-8}$ of the mark for its reply. With
+$s=1+\|Y\|$ apply \eqref{qmass} to $Y/s$ at $h=D^{-8}$. By homogeneity
+we may record
+\begin{equation}\label{past}
+              g^\top Y\le H_i(Y)+D^{-4}s .
+\end{equation}
+Indeed $20D^{-8}\le D^{-4}$. The support estimate implies, uniformly
+in $Y$,
+\[
+ L_i=a+H_i(Y)\ge a/2+\|Y\|/(20\sqrt n),\qquad
+                    D^{-4}s\le2D^{-3}L_i
+\]
+for sufficiently large $D$. The decrease of $d_i$ therefore separates
+the current nominal maximum $t_e^2 d_i L_i/8$ from every later score of
+this frame by at least $1/(4N)$ times that maximum.
+
+For a score of frame $f=e+h$, $h\ge1$, its slope belongs to
+$M^{h-j}\mathcal K_{e+j,\rm end}$ for each $0\le j<h$, by
+\eqref{dilation}. By \eqref{past} and the final strip in each frame,
+\begin{align*}
+ g^\top Y&\le M^h(H_i(Y)+D^{-4}s),\\
+ |g^\top(b_f'-b_e')/t_e|
+ &\le \tfrac a2\sum_{j=0}^{h-1}\rho^j M^{h-j}
+       \le\frac{aM^h}{2(1-\rho/M)} .
+\end{align*}
+In units of $t_e^2/8$, the future nominal score is at most
+\begin{align*}
+ &(\rho M)^h\left[(\rho/M)^h a+H_i(Y)+D^{-4}s+
+                          \frac{a}{2(1-\rho/M)}\right]_+\\
+ &\hspace{2.3em}\le(\rho M)^h(1+2D^{-3})L_i<L_i/4 ,
+\end{align*}
+where $[w]_+=\max\{w,0\}$. The current score in these units is at least
+$L_i/2$. This comparison also handles arbitrarily large local vectors.
+Rounding costs $\omega=o(t_e^2a/N)$, so in either comparison a gap of
+at least a fixed positive constant times $\sigma t_e^2a/N$ remains in
+the outer maximum. At ineligible queries the public terms dominate
+the hidden ones by at least a constant times $\sigma$.
+
+Deleting unused scores at stage ends now preserves the transcript just
+as in \sect{block}. The point at every call has final gap at least
+$\sigma t_{E-1}^2a/128>\eps$, since $\eps\le2^{-100R}$. These estimates
+also give room for the neighborhood construction of \sect{smooth}.
+Only existence of the lists with short indices and exclusion of a stop
+remain for the point oracle.
+
+\section{Simultaneous selection and the memory threshold}\label{slices}
+A direct use of \eqref{hit} for each point of a net would charge
+$O(k\ell^2)$ bits for a hit when $b=\ell$. The extra factor $\ell$
+on the $k$ term matters for large memory. The cap inequalities all
+depend on the same projection. We first discard a small set of bad
+fibers of that projection. This serves every cut at once. To keep
+the residuals short, we then contract the projected part of each
+surviving cap toward its own conditional mean.
+
+\subsection{Simultaneous estimates on the fibers}\label{fibers}
+We include the elementary marginal fact used to contract sets of good
+fibers.
+\begin{lemma}\label{marginal}
+Let $K$ be a compact convex subset of a product of Euclidean spaces.
+For $c'>0$ the function
+$x\mapsto\int {\bf1}_K(x,z)\exp(-c'\|z\|^2)\,\dd z$ is upper
+semicontinuous and log-concave, allowing zero values.
+\end{lemma}
+\begin{proof}
+Upper semicontinuity follows by the closed constraint and the integrable
+Gaussian majorant. To prove the second assertion integrate one coordinate
+at a time. If the current integrand is log-concave, its one-dimensional
+sections $f,g$ at two fixed base points and the section $h$ at their
+convex combination of weight $\theta\in(0,1)$ satisfy
+$h((1-\theta)s+\theta t)\ge f(s)^{1-\theta}g(t)^\theta$.
+Only positive integrals $A_f,A_g$ need consideration. Each normalized
+section is positive and continuous in the interior of its interval of
+positivity by concavity of its logarithm. Let $s(q),t(q)$ be their
+inverse distribution functions for $0<q<1$. Their derivatives are
+$A_f/f(s(q))$ and $A_g/g(t(q))$. Change variables by the increasing
+map $w(q)=(1-\theta)s(q)+\theta t(q)$. Weighted arithmetic--geometric
+mean gives
+\[
+ \int h\ \ge\int_0^1 h(w(q)) w'(q)\,\dd q
+       \ge \int_0^1 A_f^{1-\theta}A_g^\theta\,\dd q .
+\]
+One may first integrate over compact subintervals and then pass to
+the limit. Thus each integration preserves log-concavity, proving the
+lemma by induction.
+\end{proof}
+
+Fix $b=\ell$, $p=2^{-10b}$, a mark $U$ of dimension $j\le k$, and a
+closed convex admissible set $\mathcal K$ in the radius-four ball.
+Consider \emph{every} cap
+\begin{equation}\label{cap}
+ \mathcal A=\mathcal K\cap\{g:\Pi_U g\in C_0\},
+ \qquad \mu_b(\mathcal A)\ge p/2 ,
+\end{equation}
+where $C_0$ is a closed halfspace in $U$ or $U$ itself.
+For $x\in U$ write
+\begin{align*}
+ \mathcal K_x&=\{z\in U^\perp:x+z\in\mathcal K\},\qquad
+ m(x)=(\mu_b)_\perp(\mathcal K_x),\\
+ f_v(x)&=\Pr\{(Z_0)_\perp-v_\perp\in\mathcal K_x,\
+                            \|(Z_0)_\perp\|\le3/(2\sqrt b)\}.
+\end{align*}
+Subscripts $U,\perp$ denote the two projections or Gaussian marginals.
+For each $x$ with $m(x)\ge p/16$, \eqref{hit} on $U^\perp$ gives
+\[
+    \Pr_{V_\perp}\{ f_V(x)<\delta\}\le2^{-50b},\qquad
+                          \delta=2^{-C_4 b^2}.
+\]
+Here we apply \eqref{hit} with mass parameter $p/8$ and $s=50b\ln2$.
+Truncation subtracts at most $e^{-\Omega(n)}$ by the Gaussian square
+moment, absorbed on increasing $C_4$ since $b^2=o(n)$. Fubini and
+Markov imply that, except with probability $16\cdot2^{-50b}/p$,
+\begin{equation}\label{fibergood}
+ (\mu_b)_U\{x:m(x)\ge p/16,\ f_V(x)<\delta\}\le p/16 .
+\end{equation}
+This event concerns only $V_\perp$ and does not depend on the cut.
+
+Fix such a $v_\perp$. By Lemma~\ref{marginal} applied to
+$x+z-v_\perp\in\mathcal K$, $\|z\|\le3/(2\sqrt b)$, each set
+$\{x:f_v(x)\ge\delta\}$ is closed and convex. For a large absolute $C_5$ put
+\[
+ T=C_0\cap\{x:f_v(x)\ge\delta\}\cap
+                 \{x:\|x\|\le C_5\sqrt{(j+b)/n}\}.
+\]
+This compact convex set has $(\mu_b)_U$-mass at least $p/4$.
+Indeed the integral of $m(x)$ over $C_0$ is at least $p/2$. Small
+fibers, exceptional fibers and the complement of the ball each cost
+at most $p/16$, the last by $\EE\exp(n\|X\|^2/8)\le2^{j/2}$ for
+$X\sim(\mu_b)_U$.
+
+
+\topic{Contraction inside a cap}
+Let $\bar x=\EE[X\mid X\in T]$. It belongs to $T$ by convexity and
+closedness. Jensen's inequality for the exponential in direction
+$\bar x/\|\bar x\|$, when nonzero, gives
+$s\|\bar x\|\le s^2/n+\ln(4/p)$ for $s>0$. Optimizing yields
+$\|\bar x\|\le2\sqrt{\ln(4/p)/n}$. Set
+\[
+       d_0=\frac1{100C_5\sqrt b},\qquad
+       T'=\bar x+d_0(T-\bar x)\subseteq T .
+\]
+Impose $\|v_U\|\le\sqrt{j/(nb)}$. Then for $x'\in T'$,
+\begin{equation}\label{compact}
+ \|x'+v_U\|\le1/(2\sqrt b),\qquad
+                 nb\|x'+v_U\|^2=O(j+b^2).
+\end{equation}
+Indeed multiplying the triangle bound by $\sqrt b$ gives at most
+$2\sqrt{b\ln(4/p)/n}+\sqrt{(j+b)/n}/100+\sqrt{j/n}$,
+using $j\le cn/2$. The contraction leaves every point in the cap and
+keeps its fiber good.
+
+Compare the density of $(Z_0)_U-v_U$ at $x'=\bar x+d_0(x-\bar x)$
+to the reference density at $x$. The normalizing factor times the
+Jacobian is
+$(nb/(2\pi))^{j/2}d_0^j=(100C_5)^{-j}(n/(2\pi))^{j/2}$,
+and the reference density is at most $(n/(2\pi))^{j/2}$.
+Thus
+\[
+ \Pr\{(Z_0)_U-v_U\in T'\}
+ \ge (100C_5)^{-j}\exp[-O(j+b^2)]\,(\mu_b)_U(T).
+\]
+The independent perpendicular probability is at least $\delta$
+throughout $T'$. The squared norm bounds on both components sum to
+less than $4/b$. We have proved simultaneously for all caps in
+\eqref{cap} that
+\begin{equation}\label{slicedhit}
+   \Pr_{Z_0}\{Z_0-v\in\mathcal A,\ \|Z_0\|\le2/\sqrt b\}
+                          \ge 2^{-O(k+b^2)} .
+\end{equation}
+In dimension $j=0$ the projected law is a point mass at zero and
+\eqref{fibergood} gives the assertion directly.
+
+\subsection{Finite lists in the full dimension range}\label{listsC}
+\begin{prop}\label{longlist}
+Fix $b=\ell$, $p=2^{-10b}$ and $1\le k\le cn/2$. There are two public
+lists with indices of $O(k\ell+\ell^2)$ bits that work for every tuple
+of the following form.
+\begin{itemize}
+\item There is one mark $U$ of dimension $j\le k$. The common body
+$\mathcal K$ is the closed radius-four ball intersected with at most
+$D^4-1$ closed halfspaces. There are at most $(4D^8)^k$ caps of the
+form \eqref{cap}, each of $\mu_b$-mass at least $p$, all using this
+body and mark.
+\item The stage data of \sect{energy} satisfy $1\le i\le N\le cn$ and
+$\mathcal E_{i-1}\le2N$. The sum $S_{i-1}$ is formed from $i-1$
+orthonormal steps. There are at most $N$ old directions of norm at
+most two per age $1\le h\le D$, and at most $D^3$ residuals of norm
+at most $2/\sqrt b$, each with its accumulated coefficient in $[0,2N]$
+in $\mathcal E_{i-1}$. The space $P_i$ contains $U$ and has dimension
+at most $4N+k$. All these data, including the coefficients and the
+projector onto $P_i$, are fixed before the new draw.
+\end{itemize}
+For each such tuple a \emph{single} first entry $v_i$ of norm at most
+two satisfies \eqref{step} and \eqref{energyreq}. For every cap there
+is a second entry $r'$ of norm at most $2/\sqrt b$ with $r'-v_i$ in
+that cap. In particular one may use all quantile caps of a stage.
+\end{prop}
+\begin{proof}
+Fix a tuple. For Gaussian $V$, the event
+$\|V_U\|\le\sqrt{j/(nb)}$ has probability at least $2^{-O(k\log b)}$
+by bounding each of $j$ coordinates by $1/\sqrt{nb}$. Conditional on it,
+$V_\perp$ is unchanged. In particular the normalized step in $P_i^\perp$
+has the law used in Lemma~\ref{energyselection} and the strict length
+test still has exponentially small exception. The upper norm test
+follows from the same bound on $V_\perp$ with the small fixed addition
+$j/(nb)$ to its squared norm. Subtract the failure probability of
+\eqref{fibergood}. We obtain joint probability at least
+$D^{-2}2^{-O(k\log b)}$ for all the strict step and energy requirements
+and \eqref{slicedhit}. No independence of the energy and
+\eqref{fibergood} is needed.
+
+For a uniform choice, use the cells of Lemma~\ref{simplelist}, keeping
+an actual representative of the \emph{whole} tuple in each cell.
+In each tuple record the common set and the cap halfspaces separately.
+Tighten their thresholds in the representative by $D^{-37}$ without
+changing their normals. This keeps the cuts in the representative's
+actual mark. Each mass remains at least $p/2$ by the slab estimate
+there, also for $p=2^{-10\ell}\ge2^{-10}D^{-10}$. There are at most
+$D^4$ constraints per cap. Membership transfers to all tuples in that
+cell. The common tightened set still satisfies the convexity and radius
+requirements of \sect{fibers}.
+
+Record also the projector onto $P_i$, $S_{i-1}$, old directions with
+their ages, and each residual vector with its coefficient in
+$\mathcal E_{i-1}$. The latter includes the exponential already accumulated
+and lies in $[0,2N]$. Use mesh $2^{-100000b}$ on real entries and
+retain all discrete sizes and indices. Recording the projector directly
+avoids any continuity requirement at a freezing threshold.
+If $\|v\|\le2$, the normalized projection varies by
+$O(n2^{-100000b})$ on the stricter length event, by the triangle
+inequality for normalization. Quadratic expressions have polynomially
+bounded variation coefficients. Each old weighted term is multiplied
+by $e^{-\beta+\lambda(r')^\top u}$, with $e^{2\lambda}$ bounding the
+positive exponential. Even after summing the terms, changes in the
+energy comparison are $o(1)$. Thus the strict margins transfer.
+
+The logarithm of the number of cells remains $2^{O(k\ell)}$.
+A first list of $2^{C_6 k\ell}$ samples covers every cell with
+probability tending to one by the joint probability above. Choose one
+successful first entry per representative and discard entries of norm
+above two. A second independent list of $2^{C_7(k\ell+\ell^2)}$ samples
+misses any prescribed cap with probability at most
+\[
+                 \exp\{-2^{C_7(k\ell+\ell^2)-O(k+\ell^2)}\}.
+\]
+Take $C_6,C_7$ sufficiently large for the two union bounds.
+Discard entries of norm above $2/\sqrt b$, since \eqref{slicedhit}
+already counts only shorter hits. This avoids multiplying a norm
+exception by the sizes of these potentially very large lists.
+\end{proof}
+
+\subsection{Counting the calls for all memory budgets}\label{count}
+Take
+\begin{equation}\label{capcost}
+ k=\lceil1000(1+m/(DR))\rceil,\qquad
+ \Gamma=kR+\ell^2,\qquad
+ T=\left\lfloor c_0D\,\frac{kR}{\Gamma}\right\rfloor .
+\end{equation}
+First suppose $k\le cn/2$. The lists of Proposition~\ref{longlist}
+make the construction of \sect{steps} applicable. The costs of a guessed winning pair,
+its frame and stage, a graph row and the integer in \eqref{rounded}
+sum to $O(k\ell+\ell^2+R)=O(\Gamma)$. No center is needed. As in the
+replay of \sect{block}, guess a single block up to the proposed $k$th
+addition, its starting state and the witness positions. There are at
+most $T$ nominated rows. The raw $y$ columns have successive distances
+above $\eta$ even if the center is removed from the span. They have
+norm at most one. We have $\sqrt n\Delta\le\sigma$ and
+$120\sqrt D\,\sigma/\eta\le2^{-R}$. Lemma~\ref{row} gives an upper
+bound on the stop probability of
+\begin{equation}\label{stop}
+       2^{m+O(k\ell)+O(T\Gamma)-kR(r-T)}
+                   =2^{-\Omega(DkR)} .
+\end{equation}
+Here $m\le DkR/1000$ and $c_0$ is chosen after the list constants.
+There is therefore a matrix with the required norm and no stop.
+Since $T\to\infty$, $B_0=\Theta(D/k)$ and $E=\Theta(R)$, the number
+of calls is
+\begin{equation}\label{total}
+ E B_0 T=\Theta\!\left(\frac{D^2 R^2}{\Gamma}\right)
+        =\Theta\!\left(\frac{D^3 R^2}{m+D(R+\ell^2)}\right).
+\end{equation}
+All stage and call counts used above are at most $D^3$.
+
+\topic{A direct lower bound without a memory constraint}
+Remove the graph from \eqref{template}. Take $N=\lfloor cn\rfloor$
+and one call per stage for the same $E$ frames. Before each reply
+take the line spanned by the current local $Y_e$ as its mark, or
+the zero space. Apply Proposition~\ref{longlist} with $k=1$. The
+sphere of a line has two points, so keep all scores, at most $2EN$.
+There is no stop and no count of states. The comparisons of
+\sect{protect} apply with $G=0$, and $(b_E',0)$ is a common minimizer.
+This proves $\Omega(DR)$ with unlimited memory. For $k>cn/2$ in
+\eqref{capcost} one has $m=\Omega(D^2R)$, so this term alone suffices.
+In the other range the maximum of the two bounds is at least half their
+sum. This proves the deterministic point version of \eqref{eq:main}.
+
+\subsection{One function against polynomially many tapes}\label{tapes}
+Fix $a_0>0$ and suppose $p_0\le D^{a_0}$ tapes together have
+probability strictly greater than $1/3$. We use the
+notation $b=\ell+\lceil\log_2 p_0\rceil$,
+$p=2^{-10b}$ and $L_b=b(k+b)$. Assume $k\ell=o(D)$, so $L_b=o(D)$.
+In \eqref{step} omit the marks from $P_i$. Use the same energy with
+this $b$ and the union of the separate nets of $p_0$ marks of dimension
+at most $k$. We explain why indices of $O(L_b)$ bits suffice.
+
+Apply \eqref{fibergood} separately to every mark with the new $b,p$.
+Require also $\|V_U\|\le C_5\sqrt{(k+b)/n}$ for each mark. The
+combined exception is at most
+$p_0(16\cdot2^{-50b}/p+2^{-30b})$ after increasing $C_5$. This leaves
+probability at least $D^{-2}$ jointly with the stricter step conditions.
+In the proof of \eqref{slicedhit} use $T'=T$ for each mark. On it
+$nb\|x+v_U\|^2=O(L_b)$ and $\|x+v_U\|\le1/(2\sqrt b)$ because
+$L_b=o(n)$. Direct comparison of densities gives a hitting probability
+at least $2^{-O(L_b)}$. For the cells use halfspace mesh $2^{-40b}$
+and tightening $2^{-37b}$. Even $p_0D^4$ halfspaces per cap have
+total slab loss below $p/2$. The energy mesh in \sect{listsC} works
+unchanged for $p_0D^3$ terms. With at most $p_0(4D^8)^k$ caps, the
+logarithm of the number of cells is $2^{O(k\ell+b)}$. The same two
+sampling arguments prove the index assertion. In this range
+$L_b=O(k\ell+\ell^2)$.
+
+\topic{Synchronizing the stages}
+Give each tape its own block span, initialized at the common center.
+Choose one common stage. Run each tape until it finishes the block or
+reaches a query requiring an addition. Leave such a query unanswered.
+When every tape has paused or finished, keep the winners from all tapes
+and close the stage. If there are pending queries, adjoin each to its
+own span, select one common next stage and answer them. Repeat.
+A tape still paused at the last transition has participated in every
+preceding transition of this block. Hence unless some tape attempts
+a $k$th addition, there are at most $k$ stages in a block. Record tests
+and energy terms over all tapes. This is why the cap counts add, and
+why a span of dimension $p_0k$ is unnecessary.
+
+\topic{One block in the first frame}
+Take $k\ge3$ and orthogonal unit vectors $w,w'$. In the first block
+let one tape start at $x=0$, where a stage-one affine piece wins.
+Its next query has $y=3w/4$ and $z=Ay$. This point is eligible since
+$\|x\|\le3\sqrt5/8$. The tape pauses until the span includes $w$ and
+stage two opens. The public radial score is at least $1/4$ and wins.
+Now query the graph at $y=hw$, $h=a/(100N)$. The old affine piece
+wins again. Before rounding, its lead over every stage-two piece is
+at least $(a/(2N)-8h)/8>\omega$ in hidden units, by the slope bounds.
+A graph query with $y=3w'/4$ is pending until the next transition.
+Both answered queries of stage two use the full $H_2$ in
+\eqref{past}, even if no stage-two piece wins on any tape and all
+are discarded. The pending query gets its first test in stage three.
+The old winner remains in the completed loss.
+
+Replay only the offending tape, guessing its identity at cost $O(b)$.
+All effects of other tapes on its replies are included in the winning
+keys and signed integers. Thus \eqref{stop} still holds after adjusting
+$c_0$. Every chosen tape fails on the same final loss. In this range
+$\Gamma=o(DR)$, so \eqref{total} includes the $DR$ term up to constants.
+This covers $O(\log D)$ random bits.
+
+\subsection{The quadratic barrier at polynomial accuracy}\label{polynomial}
+We prove the extension with $(2+\nu)\log_2D\le L\le100D$. If
+$L\ge100\ell$ it follows already. For $L<100\ell$, set
+\begin{align*}
+ P_0&=\left\lfloor L\min\{1/100,\nu/(10(2+\nu))\}\right\rfloor,
+ & k&=\lceil1000(1+m/(DP_0))\rceil,\\
+ E&=\lfloor P_0/12\rfloor,\qquad \alpha=10^{-4}/N,
+ & \sigma&=10^{-6}\alpha\,2^{-P_0}/\sqrt D,\\
+ \Delta&=2^{-50(P_0+\ell)},\qquad \omega=2^{-20(P_0+\ell)},
+ & \Gamma&=k(P_0+\ell)+\ell^2,\\
+ T&=\lfloor c_0 DkP_0/\Gamma\rfloor .
+\end{align*}
+For $k\le cn/2$ take $B_0,N,M,\rho,t_e$ from \eqref{frames}.
+In the graph-free construction, used in particular when $k>cn/2$,
+reset $N=\lfloor cn\rfloor$ before computing $a$ and $\alpha$.
+Keep $M,\rho,t_e$ and the displayed $E$, with one call per stage.
+Here $P_0=\Theta_\nu(L)$, $P_0\le\ell$ and $t_e\ge2^{-P_0}$.
+
+In the graph construction keep the eligibility test. For each eligible
+query take
+\begin{equation}\label{scales}
+          s=\max\{a,G(x)/(\sigma t_e^2)\}.
+\end{equation}
+Adjoin $y/(t_e s)$ precisely when its distance from the span containing
+$b_e'$ exceeds $\alpha$. Thus $Y_e$ is within $\alpha s$ of the
+resulting mark. Since $\|Y_e\|\le2^{P_0+1}\le4D$,
+$D^{-8}\|Y_e\|\le\alpha a$. Apply \eqref{qmass} with $h=\alpha s$
+and record $g^\top Y_e\le H_i(Y_e)+20\alpha s$.
+In particular $H_i(Y_e)\ge-8\alpha s$.
+
+Let $V$ be the visible nominal maximum in units of $\sigma t_e^2$
+before division by two, using the actual retained set. The graph for
+$s>a$ and the current score otherwise give $V\ge s/32$. Also
+$V\ge d_i L_i/8$ with $L_i=a+H_i(Y_e)$. Later scores of this frame
+obey \eqref{within} in these units. The dilation calculation of
+\sect{protect} bounds later frames by
+\[
+  (\rho M)^h[L_i+20\alpha s]_+/8
+         \le(\rho M)^h(2+80\alpha)V<V/4 .
+\]
+The rounded maximum loses at most $\omega/t_e^2=o(a/N)$ in these
+units, leaving a margin of $\Omega(\sigma t_e^2a/N)$.
+The terminal-point argument is unchanged.
+
+At a stop the normalized raw columns have norm at most $1/(t_e a)$,
+successive distances above $\alpha$ and graph error at most
+$\sigma t_e\le\sigma$. Rounding costs $\sqrt n\Delta/(t_e a)\le\sigma$.
+The maximizing unshifted row at each call recovers $s$ exactly.
+Since $120\sqrt D\,\sigma/\alpha\le2^{-P_0}$, the exponent in \eqref{stop}
+is now $m+O(k\ell)+O(T\Gamma)-kP_0(r-T)=-\Omega(DkP_0)$.
+The proof with several tapes uses \sect{tapes} in the stated range.
+Without the graph set $s=a$, take $\operatorname{span}(Y_e)$ as
+the mark (the zero space if $Y_e=0$), and keep all hits as in
+\sect{count}. The $EN$ calls give $\Omega_\nu(DL)$ independently
+of memory.
+Every output gap is at least a fixed positive constant times
+\[
+       \sigma t_{E-1}^2 a \ \ge\ c'\,2^{-3P_0} D^{-2}
+                            \ \gg\ \eps ,
+\]
+since $3P_0\le3(L-2\log_2D)/10$. For $k\le cn/2$, counting as in
+\eqref{total} gives the second term with $L$ in place of $R$.
+For $k>cn/2$ we have $m=\Omega_\nu(D^2L)$, so the graph-free
+bound suffices. In particular at
+$\eps=D^{-2-\nu}$, for all deterministic budgets,
+\begin{equation}\label{polyresult}
+             Q=\Omega_\nu\!\left(D\ell+
+                    \frac{D^3\ell^2}{m+D\ell^2}\right).
+\end{equation}
+
+
+\subsection{Sufficiency at the optimal query count}\label{upper}
+For the upper half of the threshold we use Vaidya's volumetric
+cutting-plane method~\cite{Vaidya}. Blanchard, Zhang and
+Jaillet~\cite[Theorem~3.2 and Remark~2.1]{BZJup} already attain the
+relevant orders at one level of their recursive method with consistent
+separators. We give the progress estimates and the storage rule here
+to cover arbitrary subgradient choices and unbounded translations
+of the objective.
+
+\begin{prop}\label{upperbound}
+For $0<\eps<1/2$, a deterministic algorithm uses
+$O(D\log(D/\eps))$ calls and $O(D^2\log(D/\eps))$ persistent bits.
+It works with arbitrary valid subgradient choices, including choices
+that differ on repeated calls.
+\end{prop}
+\begin{proof}
+Maintain strict inequalities $a_i^\top x>b_i$ with nonzero normals of
+norm at most one, initially the $2D$ faces of $[-1,1]^D$. At an interior
+point $x$ define
+\[
+ s_i=a_i^\top x-b_i,\quad u_i=a_i/s_i,\quad H=\sum_i u_i u_i^\top,
+ \qquad V(x)=\tfrac12\ln\det H,\quad h_i=u_i^\top H^{-1}u_i.
+\]
+We maintain spanning normals and a point minimizing $V$ in the interior,
+called the center. The initial center is zero by symmetry and convexity.
+Here are the needed facts about $V$.
+
+For any positive slacks replace $s_i$ by $s_i(1+z_i)$,
+$z_i>-1$. Write $V'$ for the resulting potential. Then
+\begin{equation}\label{barrier}
+ V'-V\ge-\sum_i h_i\ln(1+z_i),\qquad
+           0<h_i\le1,\qquad \sum_i h_i=D .
+\end{equation}
+Indeed by determinant expansion (Cauchy--Binet),
+$\det H$ is the sum over $D$-subsets of the squared determinants of
+their columns $u_i$. Divide by the sum to get probability weights.
+The inclusion probability of $i$ equals $h_i$, by multiplying
+$u_i u_i^\top$ by $1+t$ and comparing the linear coefficient of
+$\det H(1+t h_i)$, using the rank-one determinant formula.
+Jensen for the logarithm gives \eqref{barrier}. For a displacement
+$w$, $z_i=u_i^\top w$. Differentiating at zero gives
+$\nabla V=-\sum_i h_i u_i$. In particular $V$ is strictly convex,
+since \eqref{barrier} gives a strict supporting-plane inequality
+for $w\ne0$ by spanning. At a center,
+\begin{equation}\label{progressnorm}
+ V(x+w)-V(x)\ge\frac{\sum_i h_i z_i^2}{2(1+R_w)},\qquad
+ R_w=(w^\top H w)^{1/2}=\Big(\sum_i z_i^2\Big)^{1/2}.
+\end{equation}
+This uses $z-\ln(1+z)\ge z^2/(2(1+|z|))$ by integration.
+At any finite boundary point the potential diverges, since a normal
+whose slack vanishes belongs to a basis. Equation \eqref{progressnorm}
+also gives divergence along unbounded feasible sequences.
+
+Fix $\tau_0=10^{-12}$. If the least leverage $t=\min h_i$ is below
+$\tau_0$, delete a minimizing row $j$. Otherwise add a cut separating
+the center in the weak sense that its slack there is nonpositive.
+After any operation stop if there is no strictly feasible point.
+A zero rounded cut normal is treated separately below.
+
+\topic{Deletion}
+The remaining matrix at $x$ is positive definite, and the potential
+changes there by $\tfrac12\ln(1-t)\ge-t$. Inverting the rank-one
+update gives remaining leverages $h_i+\delta_i$ where
+\[
+ \delta_i=\frac{(u_i^\top H^{-1}u_j)^2}{1-t},
+ \qquad \sum_{i\ne j}\delta_i=t,\qquad
+                 \delta_i\le t h_i/(1-t).
+\]
+For $A_w=\sum_{i\ne j}h_i z_i^2$ one has
+$A_w\ge t(1-t)R_w^2$ because $z_j^2\le t R_w^2$. The absolute
+linear part of the new potential about $x$ in direction $w$ is bounded by
+\[
+ |t z_j-\textstyle\sum_{i\ne j}\delta_i z_i|
+ \le t\sqrt t R_w+
+     \left(\sum_{i\ne j}\delta_i^2/h_i\right)^{1/2}\sqrt{A_w}
+ \le 3t\sqrt{A_w}.
+\]
+For $R_w\le1$, \eqref{barrier} bounds the change from the new value
+at $x$ below by $A_w/4-3t\sqrt{A_w}\ge-9t^2$.
+It is positive at $R_w=1$, since $\sqrt{t(1-t)}>12t$.
+By compactness, boundary divergence and convexity the new minimum
+is attained inside this ellipsoid and is global. A deletion therefore
+decreases the minimum by at most $2\tau_0$.
+
+\topic{Addition}
+If all leverages are at least $\tau_0$, adding $a^\top x>b$ with
+$a^\top x-b\le0$ increases the minimum by at least $8\tau_0$.
+Indeed at any new feasible $x+w$ with $R_w\ge32$, this follows from
+\eqref{progressnorm} and monotonicity of the determinant under addition
+of a positive semidefinite matrix. For $R_w<32$ compare first with a
+fictitious new slack
+$s_0=(a^\top H^{-1}a/\theta)^{1/2}$ at $x$, $\theta=10^{-6}$.
+It increases the potential there by $\tfrac12\ln(1+\theta)$.
+The new leverage is $\delta=\theta/(1+\theta)$ and the old leverages
+decrease by nonnegative $\delta_i$ summing to $\delta$, by rank-one
+inversion. The true new slack at $x+w$ is at most
+$a^\top w\le s_0\sqrt\theta R_w$. Apply \eqref{barrier} from these
+fictitious slacks to the actual ones. The contribution of the old
+rows is at least $-\sum_i(h_i-\delta_i)z_i=\sum_i\delta_i z_i\ge-\delta$.
+The new row contributes at least $-\delta\ln(32\sqrt\theta)>\delta$.
+This proves the increment. Existence of the new center follows from
+the old divergence at infinity and the boundary divergence for the
+enlarged system.
+
+\topic{Cuts and storage}
+If the center is outside the cube, restore one violated cube inequality.
+Otherwise query at the center $x$. Set $\xi=\eps/(128D)$, round each
+coordinate of $-g$ toward zero to a multiple of $\xi$ to obtain $a$,
+and take $b=\xi\lceil a^\top x/\xi\rceil$. A zero rounded vector allows
+immediate termination after recording this point, because then
+$\|g\|\le\sqrt D\,\xi$ and the subgradient inequality bounds the gap
+by $2D\xi$. The cube tests and deletions consume no queries.
+
+If all points queried so far have gap greater than $\eps/4$, $x_*$
+has slack greater than $\eps/32$ in every current constraint. For
+cube faces this uses $\|x_*\|<1/2$. At a rounded cut the slack is at least
+\[
+        F(x)-F(x_*)-2D\xi-\xi>\eps/32 .
+\]
+In particular the process cannot terminate by loss of strict
+feasibility while every query has gap above $\eps/4$. At all times there are at most $D/\tau_0+1$ rows, since
+the leverages sum to $D$ before each addition. At $x_*$ the determinant
+bound from the trace gives
+\[
+  \min V\le V(x_*)\le\tfrac D2\ln\!\left(
+                 \frac{D/\tau_0+1}{D(\eps/32)^2}\right).
+\]
+After $A$ additions there have been at most $A+2D$ deletions, so
+$\min V\ge (D/2)\ln2+6\tau_0 A-4\tau_0 D$. Stop after a prescribed
+number of additions just exceeding the upper limit for $A$ from these
+two displays. This takes $O(D\log(D/\eps))$ operations and guarantees
+that some query has gap at most $\eps/4$.
+
+Every cut has coordinates in $[-1,1]$ and threshold of magnitude at
+most $\sqrt D+\xi$ or one. Each row costs $O(D\log(D/\eps))$ bits.
+Centers and leverages can be recomputed exactly from the retained
+system in the allowed model. A query point need only be stored to
+Euclidean error $h=\eps/16$ when it is the best found. For the
+unit-ball formulation below we explain the domain adjustment.
+An arbitrary vertical translation is harmless. Keep the smallest
+visited bin $\lfloor F(x)/h\rfloor$ modulo a power of two
+$p_1>8\sqrt D/h+4$, taking the smallest such power. The absolute
+difference of any two unwrapped bins is at most $2\sqrt D/h+1<p_1/2$
+by Lipschitz continuity on the cube. Centered modular subtraction
+therefore compares them exactly. The stored point loses at most $2h$
+from binning and coordinate rounding, so its gap is below $\eps$.
+
+If only ball queries are allowed, keep the cube test. For a center in
+the cube but outside the ball, use a rounded separating cut in place
+of a query, rounding $-x/\|x\|$ as above. Its unrounded slack at $x_*$
+is at least $\|x\|-\|x_*\|>1/2$, so the same progress proof applies.
+Project the rounded output onto the ball. This cannot increase its
+distance to the unrounded feasible point, by direct radial projection.
+All additional storage is $O(D\log(D/\eps))$ bits.
+\end{proof}
+Since $\log(D/\eps)=\Theta(L)$ in the range of Theorem~\ref{th:main},
+this proves the matching upper bound. It will also apply to smooth
+local information by simply reading the value and gradient at the center.
+
+
+\section{A common subspace before the next random choice}\label{mark}
+The order of play now changes. With short tapes we could construct
+one function by running all tapes together. For unrestricted randomness
+we will draw a loss from a fixed countable distribution. Fix one tape
+of the algorithm. The matrix, the labels introduced below and any
+additional shifts specifying this loss are independent of the tape.
+We simulate the fixed algorithm with partial functions and later show
+that the simulation agrees with the sampled loss with high probability.
+
+Use fresh parameters $N,k,T$ in Sections~\ref{mark}--\ref{low}. There are $N$ intervals
+of $T=\lfloor r/(4k)\rfloor$ calls, one for each new direction. Assume
+$k=o(D)$ and $N=o(n)$. Label $i$ and its predecessors specify orthonormal
+directions $v_1,\ldots,v_i$. Write
+$P_i=\operatorname{span}(v_1,\ldots,v_i)$, $P_0=\{0\}$.
+The partial hidden function in interval $i$ is determined by these
+directions. In particular, the state entering interval $i$ is a
+function of the matrix and the preceding labels alone (also of the
+independent row offsets in \sect{randomlocal}). A point reply
+can be evaluated given the current query, the prefix through label $i$
+and a maximizing graph row.
+
+Suppose each eligible query has a positive scale $s$ known from the
+same data and
+\begin{equation}\label{marktest}
+        \|y/s\|\le M_0,\quad
+        \|z/s-A(y/s)\|_\infty\le2\sigma,\quad
+        M_0\sqrt n\,\Delta\le\sigma .
+\end{equation}
+For a state at the start of the interval, consider the union of the
+eligible queries in the $T$-call runs from that state over all
+possibilities for label $i$. We seek a mark $U_i\subset P_{i-1}^\perp$
+of dimension less than $k$ such that
+\begin{equation}\label{markbound}
+      \dist(\Pi_{P_{i-1}^\perp}(y/s),U_i)\le e_0
+             \quad\text{throughout this union}.
+\end{equation}
+
+\begin{lemma}\label{simult}
+Suppose a fresh label takes $n$ bits. For an independent fixed prefix,
+the probability that \eqref{markbound} fails for some starting state
+is at most
+\begin{equation}\label{alt}
+  2^{m+kn+kT\ell+O(k\ell)}
+          (120\sqrt D\,\sigma/e_0)^{k(r-kT)}
+\end{equation}
+if the base of the power is at most one, with $N,T\le D^2$.
+\end{lemma}
+\begin{proof}
+Greedily add a projected column at distance greater than $e_0$ from
+the span so far. Failure supplies $k$ such columns. Their unprojected
+versions also have successive distances greater than $e_0$, by applying
+the projection to each linear approximation. Guess the common state,
+the $k$ labels and the positions of the witnesses, including the interval
+index. In each of the $k$ runs guess the maximizing graph row at every
+call, even if the graph loses. At most $kT$ rows are named. Given these
+rows, the partial hidden functions and the guesses determine the entire
+runs and the normalized columns. Lemma~\ref{row} proves \eqref{alt}.
+\end{proof}
+
+We may fix the preceding labels, apply this bound and average over
+them before summing over intervals. No state is conditioned upon.
+In \sect{count} a single run supplied all witnesses. Each of its $T$
+replies cost a winning-piece record and at most one row. Here the
+prefix and a new label determine the partial hidden loss, so we can
+omit the affine keys. But the $k$ witnesses may lie on $k$ different
+continuations of the same state. We pay $m$ bits once, $kn$ bits for
+the labels and up to $kT$ row indices. To leave a constant fraction
+of the rows untouched we take $T=\Theta(D/k)$.
+
+\section{A distribution of orthogonal directions}\label{directions}
+Independently for each $i$ draw $p_i$ uniformly from
+$\{-1,1\}^n/\sqrt n$, independently of $A$. Define
+\[
+ v_i=\Pi_{P_{i-1}^\perp}p_i/\|\Pi_{P_{i-1}^\perp}p_i\|.
+\]
+If the projection vanishes use the first coordinate vector with nonzero
+projection, projected and normalized. All labels have finite support.
+
+\begin{lemma}\label{corr}
+Suppose the probability in \eqref{alt} summed over intervals is $o(1)$.
+Put $\tau=100\sqrt{(k+\ell)/n}$. With probability $1-o(1)$, for every
+eligible call in interval $i$, with $w=\|\Pi_{P_{i-1}^\perp}y\|$,
+\begin{equation}\label{small}
+                  |v_j^\top y|\le\tau w/2+2e_0s\qquad(j\ge i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a fixed unit $e$ the product of the sign moments, using
+$\cosh t\le e^{t^2/2}$ by the power series, gives
+$\Pr\{|e^\top p_i|>t\}\le2e^{-nt^2/2}$. A $1/2$-net of a sphere in
+dimension $d$ of size at most $5^d$ bounds the projected length by
+twice the maximum absolute net correlation. In particular the length
+remaining off $P_{i-1}$ is at least $1/2$ except with probability
+$e^{-\Omega(n)}$ since $N=o(n)$.
+
+Before the draw of $p_i$ choose a mark for the current state by the
+greedy procedure in Lemma~\ref{simult}, with a fixed order and a
+default mark on failure. It depends only on the matrix and prefix.
+The probability that $\|\Pi_{U_i}p_i\|>\tau/4$ is at most
+$2\cdot5^k e^{-n\tau^2/128}$. On the good events
+$\|\Pi_{U_i} v_i\|\le\tau/2$. Decompose the projected query into its
+orthogonal projection onto the mark and an error of length at most
+$e_0s$ by \eqref{markbound}. This proves \eqref{small} for $j=i$
+even though the query may depend on $p_i$.
+
+For $j>i$ the query is fixed before $p_j$ is drawn. Its projection
+off $P_{j-1}$ has length at most $w$. Apply the one-vector tail at
+$\tau/4$ to the unit direction of that projection when nonzero.
+A union bound over the polynomially many calls and labels completes
+the proof. These tests concern the partial simulation regardless of
+whether the final and partial replies have agreed so far.
+\end{proof}
+
+\topic{From tapes to inputs}
+In each construction below we prove failure for a fixed tape with
+probability $1-o(1)$ over the inputs, with uniform error. Averaging
+over the independent tape and summing over the countable input law
+gives some input of failure probability greater than $1/3$. We may use
+a fixed benign instance on the norm exception in \eqref{goodnorm}.
+This argument does not require a small support for the tape.
+
+\section{High precision with unrestricted randomness}\label{high}
+We adapt the calculation of Peng and Wu~\cite[\S\S9.2--9.5 and
+13.1]{PW} for parallel convex minimization. There the affine heights
+and weights decrease together. Each residual space carries a support
+function constrained by slabs in future directions. Relaxing the
+slabs on older supports and comparing two lines at their crossing
+hide the suffix. Their local proof establishes exact neighborhood
+agreement before smoothing and adding a radial perturbation. Their point-query
+calculation also gives the quadratic penalty and residual projection
+used below. The wall construction goes back to Bubeck, Jiang, Lee,
+Li and Sidford~\cite[\S\S2.3--2.4]{BJLLS}. Menart, Nikolov and
+Shamir~\cite[\S5]{MNS} use a modified wall for memory lower bounds.
+
+A sequential query can already depend on the current label. To
+control it we use the matrix graph, guess the entering state and
+choose one mark for \emph{all} label continuations before drawing
+that label. This gives \eqref{small} with an additive error even at
+tiny residuals. We choose the penalty to absorb that error and check
+the crossing with the remaining slack. For local queries we must
+also hide graph rows, using the offset argument of \sect{randomlocal}.
+
+\subsection{The completed and partial losses}
+Use the auxiliary integer $R_*=\lfloor\ell^2/100\rfloor$ and set
+\begin{align*}
+ k&=\lceil1000(1+m/(DR_*))\rceil,\qquad
+ \Delta=2^{-10R_*},\quad \eta=2^{-4R_*},\\
+ \sigma&=2^{-6R_*},\qquad \rho=2^{-2R_*},\qquad
+ \tau=100\sqrt{(k+\ell)/n},\\
+ N&=\left\lfloor\min\{R_* /(100\tau),n/512\}\right\rfloor,\qquad
+ a=1/(4\sqrt N),\\
+ a_i&=a(1-4\tau)^{i-1},\qquad d_i=(1-20\tau)^{i-1}
+                       \qquad (1\le i\le N).
+\end{align*}
+Since $k=\Theta(K)=o(D)$, $\tau=o(1)$ and
+$N=\Theta(\sqrt D\,\ell^2/\sqrt{k+\ell})=o(n)$.
+Uniformly over the intervals,
+\begin{equation}\label{height}
+ d_i a_i\ge a\exp(-48\tau N)\ge2^{-R_*}.
+\end{equation}
+This uses $\ln(1-t)\ge-2t$ for $0\le t\le1/2$,
+$48/100<\ln2$ and $\ell=o(R_*)$. Take $s=M_0=1$ and $e_0=\eta$
+in \sect{mark}, with eligibility $\|x\|\le1$, $G(x)\le2\sigma$.
+Then $\sqrt n\Delta\le\sigma$ and $120\sqrt D\,\sigma/\eta\le2^{-R_*}$.
+In \eqref{alt}, $m\le DkR_*/1000$, $kn=O(Dk)$,
+$kT\ell+O(k\ell)=O(D\ell)$ and $r-kT\ge3D/8$.
+Thus Lemma~\ref{corr} applies with exponentially small marking error.
+
+For $h-1\le j\le N$ define the penalized support
+\begin{equation}\label{wall}
+ W_{h,j}(y)=\max\left\{u^\top y-\tfrac{\rho}{2}\|u\|^2:
+ \begin{array}{l}
+   u\in P_{h-1}^\perp,\quad \|u\|\le1,\\
+   |v_l^\top u|\le\tau\quad (h\le l\le j)
+ \end{array}\right\}.
+\end{equation}
+The feasible set is compact and convex, and contains zero. Strict
+concavity in $u$ gives a unique maximizer. As the maximum of affine
+functions of $y$ with slopes of norm at most one, the support is convex
+and $1$-Lipschitz, with the maximizer a supporting slope. We use the
+term \emph{wall} for the resulting score with offset $-a_h$.
+The completed hidden function in \eqref{template} is
+\[
+ \Phi(y)=\max_{1\le h\le N}
+       \{d_h(a_h-v_h^\top y),\ d_h(W_{h,N}(y)-a_h)\}.
+\]
+In interval $i$ use just $h\le i$ and $W_{h,i-1}$.
+At $y_*=\sum_{h=1}^N a_h v_h$ the norm is at most $1/4$ and each
+completed wall satisfies
+$W_{h,N}(y_*)\le\tau\sum_{l\ge h}a_l\le a_h/4$.
+This proves the zero minimum and the bounds of \sect{graph}.
+
+\subsection{Exact survival of the supports}\label{survive}
+Fix an eligible call in interval $i$ on the event \eqref{small}.
+For any $h\le i$, fix the components in $P_{i-1}$ of the maximizing
+vector of $W_{h,i-1}$. What remains is a ball in $P_{i-1}^\perp$.
+Maximizing there projects the residual of $y/\rho$ onto that ball.
+Thus the residual of the maximizer is $c'\Pi_{P_{i-1}^\perp}y$ with
+$0\le c'\le1/\rho$ and $c'w\le1$. This includes $w=0$.
+The bound $c'w\le1$ controls the relative error in \eqref{small},
+while $c'\le1/\rho$ absorbs the additive error even as $w\to0$.
+Each missing slab therefore holds on that maximizer,
+\[
+                  c'|v_j^\top y|\le\tau/2+2\eta/\rho\le\tau
+                      \qquad (j\ge i).
+\]
+So the old maximizer remains feasible and optimal. Every visible
+wall keeps both its value and its selected slope.
+
+The current wall divided by $d_i$ is at least $w-\rho/2-a_i$, by
+testing the unit residual, or zero as a test vector when $w=0$.
+For $w\le2a_i$, the current affine score divided by $d_i$ is at least
+$(1-3\tau)a_i$ by \eqref{small} and $\eta=o(\tau a_i)$.
+For a future interval $i+j$, put $b_*=1-4\tau$, $s_*=1-20\tau$.
+Its two scores, also divided by $d_i$, are bounded above by
+\begin{equation}\label{cross}
+ s_*^j(b_*^j a_i+\tau w+2\eta),\qquad s_*^j(w-b_*^j a_i).
+\end{equation}
+The wall estimate follows since the future residual space lies in
+$P_{i-1}^\perp$. At $w=2a_i$ both bounds are at most $(1-10\tau)a_i$.
+Indeed after dividing by $a_i$ they are bounded respectively by
+$e^{-20j\tau}(1+2j\tau+2\eta/a_i)$ and
+$e^{-20j\tau}(1+4j\tau)$, each at most $e^{-16j\tau}$ eventually.
+Below the crossing the bounds are nondecreasing in $w$. Above it their
+slopes are at most one, and the current wall already exceeds them at
+the crossing since $\rho=o(\tau a_i)$. Thus no new score can win.
+
+At ineligible calls the hidden part is strictly dominated by a public
+term. Hence induction gives the same trajectory with the completed
+loss, including all ties. Every eligible point has gap at least
+$\sigma 2^{-R_*}/4>\epsD$ by \eqref{height}, since
+$(7R_*+2)\ln2<(\ln D)^2$ eventually. Ineligible points have a larger
+gap. Averaging as in \sect{directions} and counting $NT=\Theta(DN/k)$ calls
+proves \eqref{eq:rand}.
+
+
+\section{Normalized tests at coarser accuracy}\label{low}
+The construction of \sect{high} spends a factor exponential in $R_*$
+to separate the graph tolerance from the residual penalty. At coarser
+accuracy we instead normalize each query by its observed graph error.
+The wall needs to survive only at points where it is selected. Its
+optimality there gives the stronger bound on its slope that normalization
+requires.
+
+\subsection{One-sided constraints and absolute-value scores}
+Use $k=k_0$ and $Z$ from Theorem~\ref{th:rand}. For a small absolute
+constant $c_1>0$ take
+\begin{align*}
+ N&=\left\lfloor c_1\min\{\sqrt{D/k},Z^{2/3}\}\right\rfloor,
+ &a&=1/(4\sqrt N),\qquad \xi=10^{-6},\\
+ \alpha&=\xi/N,\qquad \sigma=10^{-6}\alpha/\sqrt D,
+ &\Delta&=D^{-10},\qquad \rho=a,\\
+ \tau&=100\sqrt{(k+\ell)/n},\qquad B=\tau+8\alpha,
+ &b_j&=16j(\tau+\alpha)a .
+\end{align*}
+Choose $c_1$ so that $N\tau\le1/1000$. Then $N\to\infty$,
+$b_N\le a/4$, $NB\le1/1000+8\xi$ and $B\sqrt N=o(1)$.
+With the same directions as in \sect{directions} put
+\begin{align*}
+ H_i(y)&=\max_{j\le i}\{|a-v_j^\top y|-b_j\},\\
+ W_i(y)&=\max\{u^\top y-(a/2)\|u\|^2:\|u\|\le1,\
+                              v_j^\top u\le B\ (j\le i)\}.
+\end{align*}
+Use $\Phi=\max\{H_N,W_N-a\}$ in \eqref{template}, and in interval
+$i$ use $\max\{H_i,W_{i-1}-a\}$. At $y_*=a\sum_j v_j$ the norm is
+$1/4$, all the absolute-value scores are nonpositive and
+$W_N(y_*)\le aNB$. Both signs of each absolute-value term are included
+in the fixed ordering of affine scores.
+
+Take every query of norm at most one as eligible, and use
+$s=\max\{a,G(x)/\sigma\}$. Then \eqref{marktest} holds with
+$M_0=1/a$. Set $e_0=\alpha$. We have
+$120\sqrt D\,\sigma/\alpha\le2^{-10}$. The cost in \eqref{alt}
+fits since $m\le Dk$, $kn\le Dk/2$, $kT\ell\le Dk/4$,
+$O(k\ell)=o(Dk)$ and $r-kT\ge3D/8$. Thus \eqref{small} holds
+simultaneously with probability $1-o(1)$.
+
+\subsection{Why new facets cannot win}
+For an eligible point put
+\[
+ s'=\max\{s,\ (\|x\|-1/2)/\sigma,\ H_i(y),\ W_{i-1}(y)-a\}.
+\]
+The old wall permits the unit residual as a test vector when $w>0$.
+Hence $W_{i-1}\ge w-a/2$ also at $w=0$, and $w\le s'+3a/2$.
+If $s'>2a$ the visible maximum in units of $\sigma$ before division
+by two is $s'$. Every future facet is bounded by
+$a+\tau(s'+3a/2)/2+2\alpha s'<s'$. If $s'\le2a$, then $w\le7a/2$.
+The combined errors of the current and any later absolute-value term
+relative to $a$ before offsets are at most
+\[
+                 7\tau a/2+8\alpha a<16(\tau+\alpha)a .
+\]
+The increment of $b_j$ is therefore sufficient for strict dominance.
+The current term in this case is at least
+$a-b_i-7\tau a/4-4\alpha a\ge a/2$.
+
+\subsection{Why a selected wall keeps its exact slope}
+The unique maximizer $u$ of $W_{i-1}$ satisfies
+\begin{equation}\label{mult}
+ y=\lambda u+\sum_{j<i}\mu_j v_j,\qquad
+ \lambda\ge a,\quad \mu_j\ge0,\quad \mu_j(v_j^\top u-B)=0 .
+\end{equation}
+For an elementary derivation, project $y/\lambda$ onto the halfspaces
+by clipping its first $i-1$ coordinates in the orthonormal frame from
+above at $B$. Use $\lambda=a$ if the resulting norm is at most one.
+Otherwise increase $\lambda$ until the norm is one, possible by
+continuity and decay to zero. Then $\mu_j=(v_j^\top y-\lambda B)_+$,
+and $(\lambda-a)(1-\|u\|)=0$. Taking the inner product of
+$y-au$ with any feasible displacement from $u$ gives a nonpositive
+number, proving optimality.
+
+For $j<i$, $|v_j^\top y|\le a+s'+b_j\le3s'$ by the two signs of the
+old scores. Thus \eqref{mult} and Cauchy--Schwarz give
+$\sum_{j<i}\mu_j\le3Ns'+\lambda\sqrt N$, and
+\[
+       W_{i-1}\le y^\top u
+       \le \lambda+B(3Ns'+\lambda\sqrt N)\le2\lambda+s'/10 .
+\]
+If $s'=a$ then $\lambda\ge s'$. If $s'>a$ and the wall wins, then
+$W_{i-1}=s'+a$ and $\lambda\ge s'/3$. In either case
+$w/\lambda\le1$ by \eqref{mult}. Thus \eqref{small} verifies every
+missing cap at a winning wall,
+\[
+             |v_j^\top u|=|v_j^\top y|/\lambda
+                    \le\tau/2+6\alpha<B \quad (j\ge i).
+\]
+A wall which loses can only decrease, and outside the unit ball the
+radial term dominates all hidden scores. It follows that the completed
+oracle gives the same answers. For sufficiently small $c_1$ the output
+gap is at least
+\[
+                \sigma a/4=\frac{10^{-6}\xi}{16\sqrt D\,N^{3/2}}
+                         >4\eps .
+\]
+Average over tapes and count $NT$ calls to obtain \eqref{eq:coarser}.
+
+\section{Exact neighborhoods and smooth strictly convex losses}\label{smooth}
+At the origin, the restriction of $\|z-Ay\|_\infty$ to any ball
+determines all the rows, for one can test near each coordinate axis
+of the $z$ space. A pointwise bound on the information in a single
+winner is therefore insufficient for a local oracle. Small independent
+offsets make a large collection of nearly tied pieces unlikely, even
+when queries are adaptive. We first give exact restrictions on
+radius-$u$ balls for a nonsmooth objective, then map these restrictions
+to radius-$u/2$ balls for a smooth objective.
+
+\subsection{Close objects in the deterministic construction}\label{close}
+In \sect{count} or \sect{polynomial} write $P=R$ or $P=P_0$,
+respectively, and use the corresponding $\Gamma$. Let
+\begin{equation}\label{localcost}
+ q=\lfloor c_2 DkP/\Gamma\rfloor,\qquad
+       T=\lfloor c_0 DkP/\Gamma\rfloor,\qquad u=2^{-C_8\Gamma}
+\end{equation}
+with $c_2<1/16$ small, then $c_0$ small enough that $T\le q/2$,
+then $C_8$ a sufficiently large even integer. In particular $q\to\infty$.
+Independently of the matrix, sample offsets uniform on the $1/u$
+equally spaced grid points of $[0,\sqrt u)$ starting at zero.
+Before the outer division by two make the following changes.
+\begin{itemize}
+\item Replace each row score by $|z_j-A_jy|-U_j$. Both signs share one
+offset and constitute one object.
+\item For each possible affine key subtract $U_{\rm key}$ from
+$\sigma\psi_{e,i,g}$. Its key consists of the frame, stage, two public
+indices and signed integer in \eqref{rounded}. Use a single copy per
+key. The finite table is sampled before any stage selection.
+\end{itemize}
+The offsets of distinct objects are independent. Zero and the radial
+term are unchanged. Continue using the unshifted $G$ for eligibility
+and for \eqref{scales}.
+
+At the center of a query, call an object close if its shifted score is within
+$4u$ of the visible maximum, including the public terms. On the norm
+event every object before division is $2$-Lipschitz. Thus only close
+objects and the public terms are needed on the entire ball of radius
+$u$. Retain \emph{every} close affine score at stage end. Keep recording
+only the one nominal historical inequality per eligible center. The
+margins of \sect{protect} and \sect{polynomial} apply to the nominal scores irrespective
+of which objects were retained. Indeed for a sufficiently large $C_8$,
+\begin{equation}\label{tiny}
+             \sqrt u+4u=o(\sigma t_{E-1}^2 a/N).
+\end{equation}
+For the parameters of \sect{count} use $t_{E-1}\ge2^{-R}$, $N\le D$, $R\ge\ell$.
+For \sect{polynomial} use $t_{E-1}\ge2^{-P_0}$ and
+$\Gamma\ge P_0+\ell$. Thus no omitted future score can affect any
+old restriction. Deleting a nonclose score also cannot affect one.
+More explicitly, a maximizer at any point of an earlier ball was
+close at its center while visible, so was kept at the end of its
+stage. At the terminal point the unshifted value was zero, and the
+unchanged zero term keeps it zero.
+
+\topic{First appearances}
+In addition to the $k$th addition, stop when a block first sees $q$
+distinct close objects. Truncate the last list at $q$ in a fixed order
+if needed. Before a stop there are at most $E B_0 q\le D^3$ retained
+affine scores on one tape, within the energy allowance. For several
+tapes use a separate stop count for each tape and retain the union
+of all close scores. The allowance is then $p_0D^3$.
+
+Guess one offending tape if necessary, the time, the block, its
+starting state and witness positions. Guess at most $q$ first appearances
+\emph{within the block}, specifying for each its call and row or affine
+key. Include one maximizing unshifted row per call to recover the
+scale when needed. There are at most $q+T$ named matrix rows.
+The entire description costs at most
+\begin{equation}\label{locbits}
+       m+O(k\ell+b)+O(q\Gamma+T\ell)\le DkP/8
+\end{equation}
+bits for the indicated choice of constants. To replay a call add its
+new objects to all previously seen objects of this block and take the
+maximum with zero and the radial term throughout the ball. All
+previously seen objects are still present, and all currently relevant
+ones are included for a correct schedule. Thus the next query is
+determined without naming subsets of previously seen objects. On a
+stop call only the center is needed.
+
+For a fixed guess, reveal the named matrix rows but defer each offset
+until first appearance. The center of the call is determined before
+the fresh offsets of that call. Every new object after the first new
+one at that call must have shifted score within $4u$ of the first.
+Its conditional probability of doing so is at most
+\[
+                     8\sqrt u+u\le2^{-C_8\Gamma/3}.
+\]
+Here the scores before shifts are determined by the guesses, including
+the integer in each key. The selection of the key may have depended
+on offsets in the true run. In this calculation it is a fixed guess.
+In a schedule reaching $q$ there are at least $q-T\ge q/2$ such tests.
+Successive conditioning multiplies their bounds, enough to sum over
+\eqref{locbits} since $q\Gamma=\Theta(c_2DkP)$.
+
+For a schedule with fewer objects that stops at the $k$th addition,
+expose its named rows and offsets. The corresponding columns pass
+the same volume tests as before. Lemma~\ref{row} yields the additional
+factor $2^{-kP(r-q-T)}$, which pays for \eqref{locbits}. These two
+bounds also handle coincident stops by counting a truncated schedule
+first when necessary. On the required norm event the two implications
+from actual stops to successful guesses hold. The estimates for the
+guesses themselves used independent unrestricted rows and offsets.
+There is thus a common completed loss with no stop and output gap
+bounded below by a constant times $\sigma t_{E-1}^2a$.
+
+In the unlimited-memory construction of \sect{count} every current
+score is kept and there is no graph. The strict margins themselves
+give the local result without offsets. One may always use the smaller
+radius in \eqref{localcost} with the original value of $k$ from the
+memory budget. This includes the case treated without the graph in
+\sect{polynomial}.
+
+
+\subsection{Neighborhoods for the fixed distribution}\label{randomlocal}
+The residual-space comparison of \sect{high} protects the hidden
+scores on a ball. It leaves the graph exposed. We must bound how
+many rows can become visible across several continuations from a
+single state before we apply that comparison.
+Use the parameters of \sect{high} and $u=2^{-16kR_*}$. Shift just the
+graph rows by independent uniform offsets on $1/u$ equally spaced
+points of $[\sigma/8,\sigma/4)$ starting at $\sigma/8$, independently
+of $A$ and the signs. Write $\widetilde G$ for their maximum. The
+original eligibility predicate is unchanged. At a center of norm at
+most one the hidden terms before division are at most $5\sigma/4$,
+whereas $G(x)>2\sigma$ gives $\widetilde G(x)>7\sigma/4$. At centers
+outside the unit ball the radial term dominates all hidden terms
+throughout the neighborhood, since $\|x'\|\ge1-u$ there. In both
+cases all omitted hidden terms are harmless on the whole ball.
+
+Call a row close when its shifted score is within $4u$ of
+$\widetilde G(x)$. To reprove \eqref{markbound}, consider the $k$
+runs used by a witness to its failure. Fix their order, then count
+first appearances across all these runs, with truncation at
+$q=\lceil r/2\rceil$ distinct rows. This time no maximizing unshifted
+row is needed, since $s=1$ and the witnesses can be tested for
+eligibility \emph{after} their columns have been reconstructed. A run
+uses the local restriction of its prescribed partial function as
+reply, regardless of eligibility. Known rows suffice for this reply
+on correct schedules. The common starting state is guessed only once.
+After fixing an independent prefix, the labels, state, positions and
+schedule together cost
+\[
+                   m+kn+O(D\ell)\le DkR_*/8
+\]
+bits eventually. The prefix is fixed without conditioning on the state
+or on any past comparison.
+
+If $q$ rows are reached, at least $q-kT\ge r/4$ fresh rows after the
+first in their respective calls must fit intervals of length $8u$.
+Their offsets give probability at most
+$64u/\sigma+u\le2^{-8kR_*}$ each, by the exposure order of
+\sect{close}. If fewer rows are reached, Lemma~\ref{row} instead
+gives the factor $2^{-kR_*(r-q)}$. Both estimates pay for the entire
+description. These bounds apply on the norm event by implication
+from a correct schedule, before restriction of the row probabilities
+as in \sect{close}. Hence except on an event of probability $o(1)$
+we can choose the required mark for all continuations. The proof of
+Lemma~\ref{corr} still applies since the independent offsets are part
+of the data before a fresh sign draw.
+
+For an eligible center and any point $x'$ of its radius-$u$ ball,
+\eqref{small} holds for $y',w'$ with $4\eta$ in place of $2\eta$,
+by $|w'-w|\le u$ and the unit direction norms. The support comparison
+in \sect{survive} uses only $\tau/2+4\eta/\rho\le\tau$ and the crossing
+calculation still holds with the doubled additive error. Those
+comparisons are valid at $x'$ even when it crosses the eligibility
+boundary. Thus the restriction is exactly the completed restriction.
+The minimum remains zero and the gap is at least $\sigma 2^{-R_*}/4$.
+
+\subsection{Smoothing without loss of information}\label{convolution}
+We use the local smoothing principle and radial perturbation of Peng
+and Wu~\cite[\S9.4]{PW}. In their parallel setting a proximal step
+precedes convolution. Here a ball average suffices once the partial
+and completed losses agree throughout the query neighborhood.
+Let $F_U$ be a completed loss just proved hard for radius $u$.
+Average $F_U$ over the uniform ball of radius $u/12$ and convolve
+with a radial smooth probability density supported on that same ball.
+For instance, normalize $\exp(-1/(1-144\|x\|^2/u^2))$ inside the ball
+and extend by zero. Each derivative at the boundary vanishes because
+exponential decay dominates every power. Finally average the two
+translates by $\pm(u/3)e$, where $e$ is the first $z$ coordinate
+vector. The last symmetric average is useful for the exact examples
+in Appendix~\ref{ledger}. Denote the result by $P$.
+
+The averaging has total support radius $u/2$, so $P$ is nonnegative,
+convex, $1$-Lipschitz and uniformly within $u/2$ of $F_U$. It is
+$C^\infty$ by differentiating the compactly supported smooth kernel.
+Its gradient has Lipschitz constant at most $12D/u$. Indeed convolve
+first by the smooth density. By the divergence theorem the gradient
+of the subsequent ball average equals $12D/u$ times the spherical
+average of the boundary value times the outward unit normal. Translating
+the center changes each boundary value by at most the translation
+length. The final symmetric average preserves the bound.
+
+Use
+\begin{equation}\label{smoothformula}
+ h(x)=\sqrt{1+\|x\|^2}-1,\qquad
+            \widehat F(x)=\frac{P(x)+100u h(x)}{1+100u}.
+\end{equation}
+The tangential and radial Hessian eigenvalues of $h$ are
+$(1+\|x\|^2)^{-1/2}$ and $(1+\|x\|^2)^{-3/2}$. Its gradient has norm
+at most one and $h$ is coercive. Hence $\widehat F$ is strictly convex,
+has a unique global minimum, is globally $1$-Lipschitz and has gradient
+Lipschitz constant at most $13D/u$. In all cases $\|x_*\|\le\sqrt5/6$
+at the previous zero. If $\|x\|\ge1/2$ then
+$h(x)-h(x_*)\ge\sqrt{5/4}-\sqrt{41/36}>1/20$.
+Since $P(x_*)\le u/2$, the new minimizer has norm less than $1/2$.
+An output with old gap $g$ has new gap at least
+\[
+                        \frac{g-101u}{1+100u}>\eps
+\]
+by \eqref{tiny} or the gap in \sect{randomlocal}. On failure of the
+norm event in the fixed distribution, use $h$ as the benign smooth loss.
+
+The restriction of $F_U$ on the radius-$u$ ball determines every value
+of $\widehat F$ on the concentric radius-$u/2$ ball. Thus a smooth
+local algorithm induces a nonsmooth local algorithm with the same
+persistent state and call count. The temporary map may compute this
+transformation exactly. At $\epsD$ and
+$m=O(D\ell^2)$ the displayed gradient bound is polynomial in
+$1/\epsD$, with exponent depending on the memory constant. We make
+no assertion of a dimension-independent smoothness parameter.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+Sections~\ref{count}--\ref{polynomial} give the deterministic and
+short-tape bounds. At $Q=O(DL)$ the second term forces
+$m=\Omega_\nu(D^2L)$, and Proposition~\ref{upperbound} supplies the
+matching algorithm. The close-object count in \sect{close} and the
+local transformation above give the same lower bounds at radius $u/2$,
+with $u$ from \eqref{localcost}.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:rand}]
+Section~\ref{high} proves \eqref{eq:rand}. Section~\ref{randomlocal}
+and the transformation above extend it to radius $2^{-16kR_*}/2$.
+Sections~\ref{low} and~\ref{block} prove the two first-order bounds
+\eqref{eq:coarser} and \eqref{eq:coarsed}, respectively.
+\end{proof}
+
+\section*{Remaining questions}
+Can unrestricted randomness reduce the optimal exponent at $\epsD$?
+Can a deterministic algorithm attain \eqref{eq:main} between
+$D\ell^2$ and $D^2\ell^2$ bits? Even a polynomial-query upper bound
+at the smaller budget would address the central obstacle in
+Woodworth and Srebro's question~\cite{WS}.
+
+\clearpage
+\appendix
+\titleformat{\section}{\Large\bfseries\color{ink}}{Appendix~\thesection}{0.65em}{}
+\section{Finite verification ledger}\label{ledger}
+The companion program \texttt{verify.py} tests finite examples with
+integer and rational arithmetic and exact comparisons involving square
+roots. This appendix describes what is checked. For a transcript
+$(x_i,f_i,g_i)$ the basic criterion is
+\[
+       \|g_i\|\le1,\qquad f_j\ge f_i+g_i^\top(x_j-x_i)
+                                      \quad\text{for every ordered pair}.
+\]
+These conditions are sufficient for interpolation, since the maximum
+of the displayed supporting planes agrees with each $f_i$ at $x_i$
+and has $g_i$ as a subgradient there. A proposed minimum can be included
+with slope zero. In the graph examples
+\texttt{audit\_surd} also compares the value and each slope coordinate
+with the prescribed completed oracle.
+
+\topic{A tie in the completed loss}
+In each completed \texttt{QuantileGame}, set $y=0$, $z_0=z_1=1/4$
+and all other coordinates of $z$ to zero, numbering rows from zero.
+Both positive graph branches attain $1/8$ after division by two.
+Both slopes $(-A_j,e_j)/2$ therefore support the final loss globally.
+The program checks that row zero wins. Supplying row one at the same
+value passes the ordinary single-entry interpolation check but fails
+\texttt{audit\_surd} specifically at \texttt{completed tie rule slope}.
+A separate affine example ties only while its stage is open.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Experiment & Counts by instance & Ordered pairs\\
+\midrule
+Exposure, differences and affine maxima & & 3,013\\
+Three control constructions with walls & $2\cdot43{,}681+31{,}329$ & 118,691\\
+Geometrically decreasing scores & $2\cdot31{,}329$ & 62,658\\
+Normalized graph tests & $2\cdot51{,}076$ & 102,152\\
+Reuse of earlier supports & & 50\\
+Branching programs & 1,458 paths & 87,723\\
+Coded reads of graph rows & 3 examples & 5,675\\
+Finite marking & & 400\\
+Local replies with row offsets & $2\cdot44{,}521$ & 89,042\\
+Smooth replies & $2\cdot4{,}096$ & 8,192\\
+Adaptive schedules of shifted rows & 134 schedules & 69,984\\
+Changes of stage & $2\cdot3{,}249$ & 6,498\\
+Four tapes sharing a basis & & 25,921\\
+Translated frames & $3\cdot4{,}356$ & 13,068\\
+Norms of projections onto marks & $47{,}089+62{,}500$ & 109,589\\
+Nested marks & $2\cdot1{,}681$ & 3,362\\
+Common direction and winning pairs & $2\cdot29{,}241$ & 58,482\\
+Joint row and affine offsets & 1,024 assignments & 1,401,856\\
+Orthogonal steps and integer intercepts & $2\cdot66{,}049$ & 132,098\\
+Scaled columns with integer intercepts & & 69,169\\
+\midrule
+\textbf{Total} & & \textbf{2,367,623}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An ordered pair is counted within its own audit, including diagonal
+pairs where tested. The program also performs rejection tests, examines
+individual inequalities and checks schedules. These operations and the
+singleton tie controls are excluded from the total. The program checks
+each row of the table and the sum before reporting success.
+
+\subsection*{Directions, stages and scales}
+The two \texttt{QuantileGame} runs (seeds 360 and 1209) use
+$2^6\cdot5^2=1{,}600$ equally weighted rational atoms and two translated
+frames at ratio $1/16$. They test the quantile and retention rules of
+\sect{quantiles} and \sect{block} on finite data. Each run selects
+hits by upper order statistics along 360 directions. The 154 eligible
+centers give $154\cdot1{,}600=246{,}400$ nominal center--atom slots.
+The first threshold comparison ranges only over atoms admissible at
+the start of the stage, giving 245,280 and 245,760 checks, respectively.
+The radical comparison is evaluated only if the first threshold is
+exceeded. Each run has eight advances, twelve threshold equalities
+and four distant local tests. There are 15,391 and 16,701 future-score
+comparisons. Restoring discarded candidates changes 49 and 51 later
+values. This illustrates why the historical cut uses the original
+support even though the final loss keeps only winners.
+
+The two \texttt{OrthogonalGame} runs have three frames at ratio
+$1/4096$. Each checks 15 nontrivial projections, 664 test directions
+and 217 intercept reconstructions, comprising 216 honest winner
+replays and one deliberate one-unit corruption. Dilation restores $(8,6)$
+and $(14,2)$ atoms, respectively. Among all selected keys, rounding
+strictly decreases 130 and 139 intercepts. The numbers of negative
+integers are 122 and 126. The runs
+check 40,687 and 41,973 future-score comparisons. Both detect the
+corruption through a discrepancy in the completed value. A separate example tests
+freezing at two ages.
+
+The scaled run \texttt{sliced\_game} checks normalized columns,
+one-row recovery of the scale and rounded offsets on fixed rational
+data. It also makes $216+1$ intercept reconstructions and checks
+40,522 strict comparisons.
+Of its 240 eligible calls, 216 use the smallest scale and 24 use a
+larger one. Six equalities occur at positive graph error.
+For \texttt{slice\_checks}, the projected points have denominator
+24 and the fibers are intervals with endpoints given by extrema of
+affine functions. The program verifies 1,347 contractions in 24 planar
+caps, including the cut, the minimum fiber length and injectivity.
+These finite examples neither evaluate a Gaussian probability nor
+construct the uniform lists of Proposition~\ref{longlist}.
+
+\texttt{multi\_tape\_test} uses one shared basis for four tapes.
+It tests simultaneous pauses, dependent additions, early finishes
+and interpolation across tapes. The proof in \sect{tapes} keeps
+a separate span for each tape.
+
+\subsection*{Rows, walls and neighborhoods}
+The two-column marking experiment enumerates 16,384 matrices with
+four starting states each. The maximum witness ranks over the four
+states are zero for 14,400 matrices, one for 1,968 and two for 16.
+For fixed state and two exposed rows, at most one completion supplies
+the two witnesses. Other checks include 54 Gram determinants and
+120 crossing comparisons. Of these comparisons 30 use the two lines
+in \eqref{cross} with $\eta/a_i=\tau^2$. The other 90 allow an
+affine error that grows with the lag up to a cap.
+
+\topic{Parameter examples}
+The dyadic tests use integer exponents even when the dimensions are
+too large to materialize. The first $87+27+27+81=222$ profiles cover
+wall and frame variants, marked norms, translated quantile frames
+and orthogonal steps, respectively. Their parameters can differ from
+the theorems. For example, \texttt{orthogonal\_profiles} tests the
+larger list budget $b(k\ell+b)$ and even allows $b$ above logarithmic
+size. Section~\ref{tapes} uses $b(k+b)$ with $b=O(\ell)$.
+Another 144 profiles in \texttt{slice\_profiles} test projected
+contraction estimates and sample schedules for the two precision
+ranges. These are finite arithmetic checks.
+
+In the wall tests a candidate optimizer is represented using rational
+vectors and a square root. Comparisons with two radicals reduce to
+squaring after signs have been checked. The tests examine feasibility,
+stationarity, multiplier signs and complementary slackness, and
+whether a previously winning slope still meets the added constraints.
+The normalized examples include both signs of each affine term.
+The individual test \texttt{NormalizedFixed} uses $B=\tau$ and
+$b_j=16j\tau a$ on its fixed data. The general proof in \sect{low}
+allows the additional $\alpha$ terms in both parameters. The grouped
+walls test constraints on prefix sums, while Sections~\ref{high}
+and~\ref{low} use individual constraints. The marked norms, nested
+marks and translated supports are further finite variants.
+
+The shifted-row schedules examine $6^5=7{,}776$ offset assignments
+and 155,520 neighborhood probes. The joint schedules combine two
+graph rows and three affine objects. There are 77 schedules and
+36,864 probes, with 932 centers having both types close and 1,452
+cases of a changing pointwise winner among probes. The program counts
+first appearances and tests the offset charge per schedule. The two
+smooth examples include 14 exact center ties apiece before averaging.
+On each translated kernel ball a margin or a squared slope comparison
+certifies a single affine winner. Its integral is then its value at
+the translated center by symmetry. This checks averaged values and
+slopes at those examples without quadrature. The unique minimizer
+of the smoothed loss is controlled analytically in \sect{convolution}.
+
+The basic tests reject ten corruptions. Further controls expose 35
+independent rows using queries in one plane, recover a quadratic
+gradient difference at displacement $2^{-1200}$, and enumerate the
+conditional distribution of a masked index before and after revealing
+its mask. They illustrate why rank of queries, precision of a reply
+and posterior independence require separate arguments. The all-state
+counts, existence of the public lists, concentration estimates,
+arbitrary-algorithm conclusions, asymptotic rates and volumetric
+upper bound are mathematical proofs in the text. The finite tests
+do not certify those statements.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the proof strategy, reviewed the manuscript, and take full responsibility for its content. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript preparation and editing.
+
+\pdfbookmark[1]{References}{refs}
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{B}
+Mo\"ise Blanchard.
+\href{https://arxiv.org/abs/2404.06720}{Gradient descent is Pareto-optimal in the oracle complexity and memory tradeoff for feasibility problems}.
+In \emph{65th IEEE Symposium on Foundations of Computer Science},
+pp.~2413--2435, 2024.
+
+\bibitem{BZJlow}
+Mo\"ise Blanchard, Junhui Zhang, and Patrick Jaillet.
+\href{https://doi.org/10.1287/moor.2023.0208}{Quadratic memory is necessary for optimal query complexity in convex optimization: Center of mass is Pareto optimal}.
+\emph{Mathematics of Operations Research} 50(4), pp.~2941--2971, 2025.
+\href{https://arxiv.org/abs/2302.04963}{arXiv:2302.04963}.
+
+\bibitem{BZJup}
+Mo\"ise Blanchard, Junhui Zhang, and Patrick Jaillet.
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1395b425d06a50e42fafe91cf04f3a98-Abstract-Conference.html}{Memory-constrained algorithms for convex optimization}.
+\emph{Advances in Neural Information Processing Systems} 36,
+pp.~6156--6189, 2023.
+\href{https://arxiv.org/abs/2306.10096}{arXiv:2306.10096}.
+
+\bibitem{BJLLS}
+S\'ebastien Bubeck, Qijia Jiang, Yin Tat Lee, Yuanzhi Li, and Aaron Sidford.
+\href{https://proceedings.neurips.cc/paper_files/paper/2019/hash/3c0cd9bcd0686e8bc0a9047eae120cc5-Abstract.html}{Complexity of highly parallel non-smooth convex optimization}.
+\emph{Advances in Neural Information Processing Systems} 32,
+pp.~13900--13909, 2019.
+
+\bibitem{CP}
+Xi Chen and Binghui Peng.
+\href{https://doi.org/10.1109/FOCS57990.2023.00086}{Memory-query tradeoffs for randomized convex optimization}.
+In \emph{64th IEEE Symposium on Foundations of Computer Science},
+pp.~1400--1413, 2023.
+\href{https://arxiv.org/abs/2306.12534}{arXiv:2306.12534}.
+
+\bibitem{MSSV}
+Annie Marsden, Vatsal Sharan, Aaron Sidford, and Gregory Valiant.
+\href{https://proceedings.mlr.press/v178/marsden22a.html}{Efficient convex optimization requires superlinear memory}.
+In \emph{35th Conference on Learning Theory}, PMLR 178,
+pp.~2390--2430, 2022.
+
+\bibitem{MNS}
+Michael Menart, Aleksandar Nikolov, and Ohad Shamir.
+Stronger memory-query tradeoffs for convex optimization: The limitations
+of subquadratic memory.
+\href{https://arxiv.org/abs/2607.24827}{arXiv:2607.24827}, 2026.
+
+\bibitem{NY}
+A.~S. Nemirovski and D.~B. Yudin.
+\href{https://www2.isye.gatech.edu/~nemirovs/Nemirovskii_Yudin_1983.pdf}{\emph{Problem Complexity and Method Efficiency in Optimization}}.
+Translated by E.~R. Dawson. Wiley, 1983.
+
+\bibitem{PW}
+Qian Peng and Peiwei Wu.
+\emph{The Query Depth of Parallel Convex Minimization on the Euclidean Ball}.
+Zenodo, 22 December 2026.
+\href{https://doi.org/10.5281/zenodo.25518502}{doi:10.5281/zenodo.25518502}.
+
+\bibitem{Vaidya}
+Pravin M. Vaidya.
+\href{https://doi.org/10.1007/BF02592216}{A new algorithm for minimizing convex functions over convex sets}.
+\emph{Mathematical Programming} 73(3), pp.~291--341, 1996.
+
+\bibitem{WS}
+Blake Woodworth and Nathan Srebro.
+\href{https://proceedings.mlr.press/v99/woodworth19a.html}{Open problem: The oracle complexity of convex optimization with limited memory}.
+In \emph{32nd Conference on Learning Theory}, PMLR 99,
+pp.~3202--3210, 2019.
+
+\bibitem{YB}
+Jialin Yu and Mo\"ise Blanchard.
+Exponential memory/query-complexity tradeoffs in high-accuracy
+feasibility problems.
+\href{https://arxiv.org/abs/2611.29320}{arXiv:2611.29320}, 2026.
+\end{thebibliography}
+\end{document}

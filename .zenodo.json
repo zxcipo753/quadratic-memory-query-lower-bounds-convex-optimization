@@ -1,0 +1,29 @@
+{
+  "title": "Quadratic-to-Cubic Memory-Query Lower Bounds for First-Order Convex Optimization",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-24",
+  "access_right": "open",
+  "license": "CC-BY-4.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>How much memory does a deterministic algorithm need to minimize a globally convex, 1-Lipschitz function on ℝ<sup>D</sup> with a global minimizer of norm below one half? Write L = log₂(1/ε). For fixed ν &gt; 0 and (2 + ν) log₂ D ≤ L ≤ 100D, retaining m bits between exact value-and-subgradient queries requires Ω<sub>ν</sub>(DL + D³L²/(m + D(L + log² D))) queries. The minimum memory for O(DL) queries is Θ<sub>ν</sub>(D²L) bits.</p><p>With O(D log² D) bits, deterministic algorithms require Ω<sub>ν</sub>(D²) queries at ε = D<sup>−2−ν</sup> and Ω(D² log² D) at ε = exp(−(ln D)²). At the latter accuracy and memory, algorithms with unrestricted randomness require Ω(D<sup>3/2</sup> log<sup>3/2</sup> D) queries. With O(D²) bits, deterministic algorithms require Ω(D³) queries at ε = exp(−D).</p><p>The construction confines informative queries to a neighborhood of a matrix graph. Records of winning pieces let us reconstruct short computations and bound the number of independent directions they reach. For unrestricted randomness, a common subspace controls every continuation from a given state before a fresh label is drawn. Independent offsets and compactly supported smoothing extend the high-precision lower bounds to strictly convex smooth losses with exact information on small neighborhoods.</p>",
+  "keywords": [
+    "convex optimization",
+    "oracle complexity",
+    "memory lower bounds",
+    "first-order methods",
+    "randomized algorithms"
+  ]
+}
