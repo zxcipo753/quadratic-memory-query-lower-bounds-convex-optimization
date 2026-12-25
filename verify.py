@@ -3276,7 +3276,135 @@ def quantile_profiles():
     return count
 
 
+
+def check_stream_rounding():
+    """Exhaust the free signs on short adaptive streams, using exact inverses."""
+    from itertools import product as choices
+
+    def inverse(matrix):
+        n = len(matrix)
+        rows = [list(row) + [F(i == j) for j in range(n)] for i, row in enumerate(matrix)]
+        for j in range(n):
+            check(rows[j][j] > 0, "positive pivot")
+            rows[j] = [v / rows[j][j] for v in rows[j]]
+            for i in range(n):
+                if i != j:
+                    rows[i] = list(sub(rows[i], mul(rows[i][j], rows[j])))
+        return [row[n:] for row in rows]
+
+    def trace(matrix):
+        return sum(row[i] for i, row in enumerate(matrix))
+
+    def barrier(d, old, extra):
+        r = 4*d + 2*len(old) + extra
+        return inverse([[F(r*(i == j) - sum(z[i]*z[j] for z in old))
+                         for j in range(d)] for i in range(d)])
+
+    steps = switches = 0
+    for d in (3, 5):
+        levels = (d-1).bit_length()
+        blocks = [[] for _ in range(levels)]
+        errors = []
+        for i in range(3*d+1):
+            w = [F((19*i + 13*j) % 23 - 11, 19) +
+                 (errors[-1][j]/3 if errors else 0) for j in range(d)]
+            y = [(-1)**(i+j) * (j+1) for j in range(d)]
+            a = [int((x * 2**levels) // 1) if t >= 0 else
+                 -int((-x * 2**levels) // 1) for x, t in zip(w, y)]
+            for j in reversed(range(levels)):
+                old = blocks[j]
+                if len(old) == (d+2**j-1)//2**j:
+                    old.clear()
+                before = barrier(d, old, 0)
+                after = barrier(d, old, 2)
+                gap = trace(before) - trace(after)
+                scores = []
+                for z in choices(*[(-1, 1) if x % 2 else (0,) for x in a]):
+                    v = [dot(row, z) for row in after]
+                    scores.append((dot(v, v) + gap*dot(v, z), z))
+                check(sum(t for t, _ in scores)*4 <= 3*gap*len(scores), "barrier mean")
+                z = next(z for t, z in scores if 4*t <= 3*gap)
+                if dot(z, y) > 0:
+                    z = mul(-1, z)
+                    switches += 1
+                old.append(z)
+                check(trace(barrier(d, old, 0)) <= trace(before) <= F(1,4), "trace")
+                check(all(x % 2 == 0 for x in add(a, z)), "even lattice")
+                a = [x//2 for x in add(a, z)]
+                steps += 1
+            e = sub(a, w)
+            errors.append(e)
+            check(max(map(abs,e)) <= 1 and dot(e, y) <= 0, "directed rounding")
+            # Positive definiteness verifies a strict spectral upper bound.
+            inverse([[F(32**2*(3*d+1)*(k == l)) -
+                      sum(row[k]*row[l] for row in errors)
+                      for l in range(d)] for k in range(d)])
+    check(switches > 0, "no sign reversal")
+    return steps
+
+
+def check_disclosures():
+    """Compare exact history fibers with the interval rule, allowing ties."""
+    from collections import defaultdict
+    grid = tuple(F(i, 4) for i in range(-4, 5))
+    states = {(): list(product(grid, repeat=3))}
+    tested = 0
+    for step in range(3):
+        new = defaultdict(list)
+        for history, candidates in states.items():
+            marg = [set(x[j] for x in candidates) for j in range(3)]
+            check(set(product(*marg)) == set(candidates), "product posterior")
+            seen = set(j for _, hits in history for j, _ in hits)
+            y = (F(step, 8), F(len(seen), 4), -(history[-1][0] if history else F(0)))
+            cut = F(1, 8)
+            for x in candidates:
+                scores = [abs(y[j]-x[j]) for j in range(3)]
+                best = max(scores)
+                hits = tuple((j, x[j]) for j, t in enumerate(scores) if t >= best-cut)
+                new[history+((best,hits),)].append(x)
+                tested += 1
+        for history, candidates in new.items():
+            target = [set(grid) for _ in range(3)]
+            seen = set()
+            for i, (best, hits) in enumerate(history):
+                y = (F(i, 8), F(len(seen), 4), -(history[i-1][0] if i else F(0)))
+                for j, coord in hits:
+                    target[j].intersection_update({coord})
+                    seen.add(j)
+                for j in set(range(3))-seen:
+                    target[j] = {x for x in target[j] if abs(x-y[j]) < best-cut}
+            check(set(product(*target)) == set(candidates), "strict survival")
+        states = new
+    return tested
+
+
+def check_sampling_and_crossing():
+    """Small row omissions and both affine bounds at the comparison point."""
+    from itertools import combinations
+    trials = 0
+    for r in (12, 18):
+        for j in range(1, 4):
+            subsets = list(combinations(range(r), j))
+            for m in range(r//6+1):
+                misses = sum(not set(range(m)).intersection(x) for x in subsets)
+                check(misses * 4**j >= len(subsets) * 3**j, "omission probability")
+                trials += 1
+    for tau in (F(1,128), F(1,512), F(1,1024)):
+        for q in (1, 2, 4, 8, 16):
+            d, h = (1-20*tau)**q, (1-4*tau)**q
+            # h_i and d_i normalized to one. Test both half-lines at their endpoints.
+            for w in (F(0), F(3,2), F(3), F(4), F(32)):
+                visible = max(1-tau*w/2, (w-1)/2)
+                check(max(d*(h+tau*w/2), d*(w-h)/2) <=
+                      (1-10*tau)*visible, "future scores")
+                trials += 1
+    return trials
+
+
 if __name__ == "__main__":
+    extras = (check_stream_rounding(), check_disclosures(), check_sampling_and_crossing())
+    check(extras == (68, 2187, 96), ("additional finite examples", extras))
+    print("Stream coarsenings, box histories and sampling/crossing tests:", extras)
     from collections import Counter
 
     count = exposure_test() + exact_difference_test() + polyhedral_test()
@@ -3452,7 +3580,7 @@ if __name__ == "__main__":
     contractions, profiles = slice_checks(), slice_profiles()
     check(contractions == (24, 1347) and profiles == 144, ("slice counts", contractions, profiles))
     print("Cap contractions", contractions, "slice profiles", profiles)
-    # One entry per row of the finite verification table, in print order.
+    # Ordered-pair counts by construction. The other checks are separate.
     expected = {
         "basic": 3_013,
         "walls": 118_691,
