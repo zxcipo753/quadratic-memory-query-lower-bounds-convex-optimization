@@ -1,0 +1,119 @@
+[1/6] Source audit OK: 24 files, 29993 lines, 0 forbidden constructs, 13 closed SpecGate theorems + 13 raw-UTF8 rfl readbacks (19174 body bytes) + verified_bundle; paper/main.tex sha256=4a7f42005c94f5d13816a1e2e28a59cfd54caa0a3cac55ae709ac97374d16435
+Source SHA-256: 9497a5a2ec9e6735d37357b73296ea64c493ba91b01b4d75dbedc5c336762a92
+Binary SHA-256 pins verified: 6/6 exact matches (lake, lean, leanexport, leanchecker, leanchecker-paranoid, nanoda_bin)
+✔ [3242/3266] Built MemoryQueryLB.SpecDefs (3.9s)
+✔ [3243/3266] Built MemoryQueryLB.Section4ReplayAndSampling (27s)
+✔ [3244/3266] Built MemoryQueryLB.Section678DeterministicTradeoff (36s)
+✔ [3245/3266] Built MemoryQueryLB.Section2CuttingPlane (19s)
+✔ [3246/3266] Built MemoryQueryLB.Section1GraphAndRow (13s)
+✔ [3247/3266] Built MemoryQueryLB.OracleSlots (4.1s)
+✔ [3248/3266] Built MemoryQueryLB.Section9SmoothExplicit (52s)
+✔ [3249/3266] Built MemoryQueryLB.Section5WallAndCrossing (55s)
+✔ [3250/3266] Built MemoryQueryLB.SpecGate (6.2s)
+✔ [3251/3266] Built MemoryQueryLB.Section3NestedBoxes (11s)
+✔ [3252/3266] Built MemoryQueryLB.Section2VolumetricEngine (17s)
+✔ [3253/3266] Built MemoryQueryLB.Section2Rounding (18s)
+✔ [3254/3266] Built MemoryQueryLB.Section1GaussianMeasure (16s)
+✔ [3255/3266] Built MemoryQueryLB.Section2VolumetricSteps (36s)
+✔ [3256/3266] Built MemoryQueryLB.Section3BoxesEndToEnd (74s)
+✔ [3257/3266] Built MemoryQueryLB.Section4AdaptiveReplay (77s)
+✔ [3258/3266] Built MemoryQueryLB.Section2DeletionInsertion (46s)
+✔ [3259/3266] Built MemoryQueryLB.Section5WallGeometry (32s)
+✔ [3260/3266] Built MemoryQueryLB.Section5RandEngine (23s)
+✔ [3261/3266] Built MemoryQueryLB.Section5RandTradeoffsEndToEnd (64s)
+✔ [3262/3266] Built MemoryQueryLB.Section2UpperAlgorithm (45s)
+✔ [3263/3266] Built MemoryQueryLB.Section9ComputableAndWitnesses (3.5s)
+✔ [3264/3266] Built MemoryQueryLB.MainTheorem (3.7s)
+✔ [3265/3266] Built MemoryQueryLB (1.7s)
+Build completed successfully (3266 jobs).
+[2/6] Stage 1 (Lean 4 kernel) `lake --wfail build MemoryQueryLB` exited 0 (0 errors, 0 warnings)
+[3/6] `#print axioms` OK across ALL 27 targets (strictly ⊆ ['Classical.choice', 'Quot.sound', 'propext']):
+      - MemoryQueryLB.MainTheorem.theorem1MemoryThreshold: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3RandLong: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3RandShort: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3CoarserP1: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.proposition21UpperBound: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.lemma22StreamingRounding: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3RandLong_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3RandShort_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl: ['propext', 'Classical.choice', 'Quot.sound']
+      - MemoryQueryLB.MainTheorem.verified_bundle: ['propext', 'Classical.choice', 'Quot.sound']
+      Lean MetaM (`Meta.isDefEq` + transitive SpecGate firewall) OK: 13/13 + verified_bundle (solution_modules_loaded=0)
+      Computability (`Lean.isNoncomputable == false` + direct `#eval` on ALL 10/10 solvers) OK:
+        COMPUTABILITY_OK
+        ("01_centeredModSub", -4)
+        ("02_mnsParityXorPad", [true, true, false])
+        ("03_bssBarrierScore", 3 / 100)
+        ("04_selectBssSignStep", some [1, 1])
+        ("05_wallQuotientQ", 3 / 4)
+        ("06_crossingLowerBoundQ", 1 / 4)
+        ("07_graphTemplateValQ", 0)
+        ("07b_graphTemplateValQ_nonzero", 1 / 2)
+        ("08_roundedInterceptIntQ", 0)
+        ("09_boxFrameScoreQ", -1 / 4)
+        ("09b_boxFrameScoreQ_offdiag", 11 / 4)
+        ("10_paramScheduleCheckQ", true)
+[4/6] `leanexport` OK: 534525129 bytes, 10051407 lines, 61002 expanded declarations (58852 records, 1024 inductive blocks), opaque_origins={'Asymptotics': 3, 'Complex': 1, 'ContinuousLinearMap': 1, 'Lean': 1, 'LinearMap': 4, 'MeasureTheory': 11, 'Module': 1, 'NormedSpace': 1, 'Orientation': 1, 'PiNat': 1, 'Polynomial': 2, 'Real': 10, 'StieltjesFunction': 1, 'String': 1, 'wrapped': 13} (project=0), axioms=['Classical.choice', 'Quot.sound', 'propext'], sha256=d2b613323f9fd31f2f6e60490d41d347007403a1e5f238e400a6246ceb10609d
+leanchecker_from_export: Lean default kernel accepts the solution
+leanchecker_paranoid_from_export: Lean default kernel accepts the solution
+nanoda_bin: Checked 61002 declarations with no errors
+leanchecker_fresh: exit 0
+leanchecker_paranoid_fresh: exit 0
+      Wrote archive memory_query_lb_export.ndjson.gz (sha256=ee73b3a44766692f82c97a8081bc3eb297cfc45665d964ad75b11919716b6837)
+ALL 4/4 REPLAY STAGES (2 INDEPENDENT KERNELS: Lean 4 + stock Rust nanoda_bin) PASSED in 1593.7s
+
+--- RAW #print axioms ---
+'MemoryQueryLB.MainTheorem.theorem1MemoryThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3RandLong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3RandShort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3CoarserP1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.proposition21UpperBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.lemma22StreamingRounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3RandLong_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3RandShort_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MemoryQueryLB.MainTheorem.verified_bundle' depends on axioms: [propext, Classical.choice, Quot.sound]

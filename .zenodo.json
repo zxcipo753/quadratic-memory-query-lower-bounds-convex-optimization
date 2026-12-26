@@ -2,8 +2,7 @@
   "title": "The Memory Threshold for Query-Optimal First-Order Convex Minimization",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
-  "publication_date": "2026-12-25",
+  "version": "3.0.0",
   "access_right": "open",
   "license": "CC-BY-4.0",
   "creators": [
@@ -18,13 +17,15 @@
       "affiliations": []
     }
   ],
-  "description": "<p>For S = log<sub>2</sub>(1 / (ε √D)) → ∞, the minimum persistent memory for convex minimization to error ε in O(DS) first-order queries is Θ(D<sup>2</sup> S) bits, even with unrestricted randomness. The query count is optimal up to a constant factor. We consider globally 1-Lipschitz convex functions on Euclidean ℝ<sup>D</sup> with a minimizer of norm below 1/2. Each call returns the exact value and one subgradient. The query cap is worst-case, success probability is at least 2/3 per input, and temporary computation is free.</p><p>Below a sufficiently small constant fraction of D<sup>2</sup> S bits we prove a query penalty of order at least min{(D / log D)<sup>1/4</sup>, 2<sup>13S/24</sup>}. A deterministic cutting-plane method attains the threshold by controlling rounding errors jointly across cuts. At ε = 1 / (√D log D) the threshold is Θ(D<sup>2</sup> log log D) bits. For deterministic algorithms with m bits and (2 + ν) log<sub>2</sub> D ≤ L = log<sub>2</sub>(1/ε) ≤ 100D (ν &gt; 0 fixed), we also obtain Q = Ω<sub>ν</sub>(DL + D<sup>3</sup> L<sup>2</sup> / (m + D(L + log<sup>2</sup> D))). The hard instances confine useful queries to the vicinity of the graph of a linear map; replaying continuations from one state with omitted rows bounds how many independent matrix products the state can recover.</p>",
+  "description": "<p>For S = log<sub>2</sub>(1 / (ε √D)) → ∞, the minimum persistent memory for convex minimization to error ε in O(DS) first-order queries is Θ(D<sup>2</sup> S) bits, even with unrestricted randomness. The query count is optimal up to a constant factor. We consider globally 1-Lipschitz convex functions on Euclidean ℝ<sup>D</sup> with a minimizer of norm below 1/2. Each call returns the exact value and one subgradient. The query cap is worst-case, success probability is at least 2/3 per input, and temporary computation is free.</p><p>Below a sufficiently small constant fraction of D<sup>2</sup> S bits we prove a query penalty of order at least min{(D / log D)<sup>1/4</sup>, 2<sup>13S/24</sup>}. A deterministic cutting-plane method attains the threshold by controlling rounding errors jointly across cuts. At ε = 1 / (√D log D) the threshold is Θ(D<sup>2</sup> log log D) bits. For deterministic algorithms with m bits and (2 + ν) log<sub>2</sub> D ≤ L = log<sub>2</sub>(1/ε) ≤ 100D (ν &gt; 0 fixed), we also obtain Q = Ω<sub>ν</sub>(DL + D<sup>3</sup> L<sup>2</sup> / (m + D(L + log<sup>2</sup> D))). The hard instances confine useful queries to the vicinity of the graph of a linear map. Replaying continuations from one state with omitted rows bounds how many independent matrix products the state can recover.</p>",
   "keywords": [
     "convex optimization",
     "first-order methods",
     "memory-query tradeoffs",
     "oracle complexity",
     "cutting-plane methods",
-    "randomized algorithms"
+    "randomized algorithms",
+    "Lean 4",
+    "formal verification"
   ]
 }

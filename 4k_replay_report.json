@@ -1,0 +1,392 @@
+{
+  "cold_project_build": true,
+  "fresh_replay": true,
+  "build_log": "\u2714 [3242/3266] Built MemoryQueryLB.SpecDefs (3.9s)\n\u2714 [3243/3266] Built MemoryQueryLB.Section4ReplayAndSampling (27s)\n\u2714 [3244/3266] Built MemoryQueryLB.Section678DeterministicTradeoff (36s)\n\u2714 [3245/3266] Built MemoryQueryLB.Section2CuttingPlane (19s)\n\u2714 [3246/3266] Built MemoryQueryLB.Section1GraphAndRow (13s)\n\u2714 [3247/3266] Built MemoryQueryLB.OracleSlots (4.1s)\n\u2714 [3248/3266] Built MemoryQueryLB.Section9SmoothExplicit (52s)\n\u2714 [3249/3266] Built MemoryQueryLB.Section5WallAndCrossing (55s)\n\u2714 [3250/3266] Built MemoryQueryLB.SpecGate (6.2s)\n\u2714 [3251/3266] Built MemoryQueryLB.Section3NestedBoxes (11s)\n\u2714 [3252/3266] Built MemoryQueryLB.Section2VolumetricEngine (17s)\n\u2714 [3253/3266] Built MemoryQueryLB.Section2Rounding (18s)\n\u2714 [3254/3266] Built MemoryQueryLB.Section1GaussianMeasure (16s)\n\u2714 [3255/3266] Built MemoryQueryLB.Section2VolumetricSteps (36s)\n\u2714 [3256/3266] Built MemoryQueryLB.Section3BoxesEndToEnd (74s)\n\u2714 [3257/3266] Built MemoryQueryLB.Section4AdaptiveReplay (77s)\n\u2714 [3258/3266] Built MemoryQueryLB.Section2DeletionInsertion (46s)\n\u2714 [3259/3266] Built MemoryQueryLB.Section5WallGeometry (32s)\n\u2714 [3260/3266] Built MemoryQueryLB.Section5RandEngine (23s)\n\u2714 [3261/3266] Built MemoryQueryLB.Section5RandTradeoffsEndToEnd (64s)\n\u2714 [3262/3266] Built MemoryQueryLB.Section2UpperAlgorithm (45s)\n\u2714 [3263/3266] Built MemoryQueryLB.Section9ComputableAndWitnesses (3.5s)\n\u2714 [3264/3266] Built MemoryQueryLB.MainTheorem (3.7s)\n\u2714 [3265/3266] Built MemoryQueryLB (1.7s)\nBuild completed successfully (3266 jobs).",
+  "hostname": "33746cf34af5",
+  "cpu_affinity": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "nice_level": 19,
+  "lean_num_threads": "4",
+  "execution_environment": {
+    "hostname": "33746cf34af5",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python_version": "3.13.18",
+    "cpu_affinity": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "nice_level": 19,
+    "lean_num_threads": "4",
+    "cuda_visible_devices": "",
+    "gpu_used": false
+  },
+  "stage_count": 4,
+  "independent_kernel_count": 2,
+  "kernels_used": [
+    "Lean 4 default kernel (v4.35.0)",
+    "stock Rust nanoda_bin"
+  ],
+  "replay_dispatch": "concurrent ThreadPoolExecutor(max_workers=4) in one invocation",
+  "author_declared_scope": {
+    "note": "Author-supplied scope metadata (NOT machine-verified against paper/main.tex; check_lean.py verifies source hygiene, import firewall, definitional-equality readbacks, axioms, computability/#eval spot checks, and kernel replays). See SPEC_GATE_FIDELITY.md for the clause-by-clause manuscript crosswalk.",
+    "machine_verified_against_manuscript": false,
+    "main_threshold_and_randomized_theorems_end_to_end": true,
+    "paper_complete": false,
+    "manuscript_coverage": "partial_paper_complete_threshold_randomized_and_upper_bound",
+    "scope_summary": "Gates 01-10 prove unconditionally: Theorem 1 (eq:threshold), Theorem 3 (eq:long, eq:short, eq:coarser), Section 3 (boxes unrestricted-memory Omega(DS) lower bound), Proposition 2.1 (upperbound deterministic volumetric cutting-plane algorithm with open-unit-ball queries, state-only halting output decoding, closed-unit-ball output feasibility, O(D(1+S)) calls, O(D^2(1+S)) bits against adaptive subgradient oracles), the direct finite conjunction of Gates 06/05/01 supporting the asymptotic Theta(D^2 S) memory threshold, Lemma 2.2 (rounding), Continuous Gaussian eq:goodnorm & Lemma 1.1 (row), and Section 9.2 (convolution) explicit C^infty smooth strictly convex transfer. Gates 11-13 prove supporting partial results: finite XOR involution, counting identities, and threshold d^4 2^(-d) <= 1 for d >= 64 (not the continuous Section 1.3 posterior-set failure); twelve selected finite, geometric, and algebraic helper lemmas supporting Sections 6-8 (not the remaining Sections 6-8 analysis or Theorem 2 / Corollary 1 / eq:coarsed); and ten specific properties of the 10 computable SpecDefs routines (not general executable correctness) plus non-vacuity witnesses for ValidSmoothLoss and RandFirstOrderSolves."
+  },
+  "paper_main_tex_sha256": "4a7f42005c94f5d13816a1e2e28a59cfd54caa0a3cac55ae709ac97374d16435",
+  "solution_modules_loaded": 0,
+  "checker_sha256": "8834119ba647e7fd20f9e2bc61e6aabce601500a55d68c91addbb778e7f1c7c7",
+  "expected_linux_bins_sha256": "90d072ca3800efb3320cf08c7154685ce24338201e6402a7312a10c708f3bdc7",
+  "binary_pins_verified": true,
+  "binary_pins_expected_names": [
+    "lake",
+    "lean",
+    "leanexport",
+    "leanchecker",
+    "leanchecker-paranoid",
+    "nanoda_bin"
+  ],
+  "binary_pins_matched_names": [
+    "lake",
+    "lean",
+    "leanexport",
+    "leanchecker",
+    "leanchecker-paranoid",
+    "nanoda_bin"
+  ],
+  "binary_pins_matched_count": 6,
+  "binary_sha256": {
+    "lake": "8ba83c98f76562d03b8dbc33f1057151ba6cbb121679dde76b2260ccc90495e1",
+    "lean": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38",
+    "leanchecker": "12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6",
+    "leanchecker-paranoid": "ca74d1e9a856149ed05acb600d8931a574dd9f465745beeaf93e3de7b7cbe274",
+    "leanexport": "f6a6483d518a11b323c28b9bac176d2220df0e9fc3230833815db9586669c074",
+    "nanoda_bin": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5"
+  },
+  "file_count": 24,
+  "source_sha256": "9497a5a2ec9e6735d37357b73296ea64c493ba91b01b4d75dbedc5c336762a92",
+  "headline_gate_count": 13,
+  "raw_utf8_readbacks_verified": true,
+  "raw_utf8_readback_count": 13,
+  "raw_utf8_readback_total_body_bytes": 19174,
+  "metam_readbacks_verified": true,
+  "metam_readback_count": 13,
+  "targets": [
+    "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold",
+    "MemoryQueryLB.MainTheorem.theorem3RandLong",
+    "MemoryQueryLB.MainTheorem.theorem3RandShort",
+    "MemoryQueryLB.MainTheorem.theorem3CoarserP1",
+    "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes",
+    "MemoryQueryLB.MainTheorem.proposition21UpperBound",
+    "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold",
+    "MemoryQueryLB.MainTheorem.lemma22StreamingRounding",
+    "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow",
+    "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer",
+    "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold",
+    "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas",
+    "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses",
+    "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl",
+    "MemoryQueryLB.MainTheorem.theorem3RandLong_rfl",
+    "MemoryQueryLB.MainTheorem.theorem3RandShort_rfl",
+    "MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl",
+    "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl",
+    "MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl",
+    "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl",
+    "MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl",
+    "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl",
+    "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl",
+    "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl",
+    "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl",
+    "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl",
+    "MemoryQueryLB.MainTheorem.verified_bundle"
+  ],
+  "computable_solvers": [
+    "MemoryQueryLB.centeredModSub",
+    "MemoryQueryLB.mnsParityXorPad",
+    "MemoryQueryLB.bssBarrierScore",
+    "MemoryQueryLB.selectBssSignStep",
+    "MemoryQueryLB.wallQuotientQ",
+    "MemoryQueryLB.crossingLowerBoundQ",
+    "MemoryQueryLB.graphTemplateValQ",
+    "MemoryQueryLB.roundedInterceptIntQ",
+    "MemoryQueryLB.boxFrameScoreQ",
+    "MemoryQueryLB.paramScheduleCheckQ"
+  ],
+  "computable_solvers_eval_tested_count": 10,
+  "computability_and_eval": "COMPUTABILITY_OK\n(\"01_centeredModSub\", -4)\n(\"02_mnsParityXorPad\", [true, true, false])\n(\"03_bssBarrierScore\", 3 / 100)\n(\"04_selectBssSignStep\", some [1, 1])\n(\"05_wallQuotientQ\", 3 / 4)\n(\"06_crossingLowerBoundQ\", 1 / 4)\n(\"07_graphTemplateValQ\", 0)\n(\"07b_graphTemplateValQ_nonzero\", 1 / 2)\n(\"08_roundedInterceptIntQ\", 0)\n(\"09_boxFrameScoreQ\", -1 / 4)\n(\"09b_boxFrameScoreQ_offdiag\", 11 / 4)\n(\"10_paramScheduleCheckQ\", true)",
+  "build_ran": true,
+  "total_lines": 29993,
+  "axioms": {
+    "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3RandLong": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3RandShort": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3CoarserP1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.proposition21UpperBound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.lemma22StreamingRounding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3RandLong_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3RandShort_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MemoryQueryLB.MainTheorem.verified_bundle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "raw_print_axioms": "'MemoryQueryLB.MainTheorem.theorem1MemoryThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3RandLong' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3RandShort' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3CoarserP1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.proposition21UpperBound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.lemma22StreamingRounding' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3RandLong_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3RandShort_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]\n'MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'MemoryQueryLB.MainTheorem.verified_bundle' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "export": {
+    "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+    "lean_version": "4.35.0",
+    "bytes": 534525129,
+    "lines": 10051407,
+    "sha256": "d2b613323f9fd31f2f6e60490d41d347007403a1e5f238e400a6246ceb10609d",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "targets": [
+      "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses",
+      "MemoryQueryLB.MainTheorem.computableRoutinePropertiesAndWitnesses_rfl",
+      "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold",
+      "MemoryQueryLB.MainTheorem.exactThetaD2SMemoryThreshold_rfl",
+      "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow",
+      "MemoryQueryLB.MainTheorem.lemma11GaussianMeasureAndRow_rfl",
+      "MemoryQueryLB.MainTheorem.lemma22StreamingRounding",
+      "MemoryQueryLB.MainTheorem.lemma22StreamingRounding_rfl",
+      "MemoryQueryLB.MainTheorem.proposition21UpperBound",
+      "MemoryQueryLB.MainTheorem.proposition21UpperBound_rfl",
+      "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold",
+      "MemoryQueryLB.MainTheorem.section1XorCountingAndThreshold_rfl",
+      "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes",
+      "MemoryQueryLB.MainTheorem.section3UnrestrictedBoxes_rfl",
+      "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas",
+      "MemoryQueryLB.MainTheorem.section678SelectedHelperLemmas_rfl",
+      "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer",
+      "MemoryQueryLB.MainTheorem.section9ExplicitSmoothTransfer_rfl",
+      "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold",
+      "MemoryQueryLB.MainTheorem.theorem1MemoryThreshold_rfl",
+      "MemoryQueryLB.MainTheorem.theorem3CoarserP1",
+      "MemoryQueryLB.MainTheorem.theorem3CoarserP1_rfl",
+      "MemoryQueryLB.MainTheorem.theorem3RandLong",
+      "MemoryQueryLB.MainTheorem.theorem3RandLong_rfl",
+      "MemoryQueryLB.MainTheorem.theorem3RandShort",
+      "MemoryQueryLB.MainTheorem.theorem3RandShort_rfl",
+      "MemoryQueryLB.MainTheorem.verified_bundle"
+    ],
+    "inductive_blocks": 1024,
+    "declaration_records": 58852,
+    "decl_counts": {
+      "inductive": 1024,
+      "ctor": 1124,
+      "rec": 1026,
+      "def": 11416,
+      "thm": 46353,
+      "axiom": 3,
+      "quot": 4,
+      "opaque": 52
+    },
+    "project_namespace_counts": {
+      "def": 352,
+      "thm": 1370,
+      "inductive": 11,
+      "ctor": 11,
+      "rec": 11
+    },
+    "total_exported_decls": 61002,
+    "opaque_origin_breakdown": {
+      "project_opaque_count": 0,
+      "non_project_opaque_count": 52,
+      "root_namespace_counts": {
+        "Asymptotics": 3,
+        "Complex": 1,
+        "ContinuousLinearMap": 1,
+        "Lean": 1,
+        "LinearMap": 4,
+        "MeasureTheory": 11,
+        "Module": 1,
+        "NormedSpace": 1,
+        "Orientation": 1,
+        "PiNat": 1,
+        "Polynomial": 2,
+        "Real": 10,
+        "StieltjesFunction": 1,
+        "String": 1,
+        "wrapped": 13
+      }
+    },
+    "inductive_expansion": {
+      "inductive_records": 1024,
+      "expanded_types": 1024,
+      "expanded_ctors": 1124,
+      "expanded_recs": 1026,
+      "expanded_delta": 2150,
+      "expected_expanded_decls": 61002
+    }
+  },
+  "nanoda_config": {
+    "permitted_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "unpermitted_axiom_hard_error": true,
+    "nat_extension": true,
+    "string_extension": true,
+    "pp_to_stdout": true,
+    "print_success_message": true,
+    "num_threads": 4
+  },
+  "replay_exit_codes": {
+    "leanchecker_from_export": 0,
+    "leanchecker_paranoid_from_export": 0,
+    "nanoda_bin": 0,
+    "leanchecker_fresh": 0,
+    "leanchecker_paranoid_fresh": 0
+  },
+  "replay_seconds": {
+    "leanchecker_from_export": 205.14,
+    "leanchecker_paranoid_from_export": 245.95,
+    "nanoda_bin": 60.23,
+    "leanchecker_fresh": 925.79,
+    "leanchecker_paranoid_fresh": 1099.94
+  },
+  "leanchecker_from_export": "Lean default kernel accepts the solution",
+  "leanchecker_paranoid_from_export": "Lean default kernel accepts the solution",
+  "nanoda_bin": "Checked 61002 declarations with no errors",
+  "nanoda_stdout": "axiom propext {a b : Prop} : Iff a b \u2192 Eq a b\n\naxiom Quot.sound.{u} {\u03b1 : Sort u} {r : \u03b1 \u2192 \u03b1 \u2192 Prop} {a b : \u03b1} : r a b \u2192 Eq (Quot.mk r a) (Quot.mk r b)\n\naxiom Classical.choice.{u} {\u03b1 : Sort u} : Nonempty \u03b1 \u2192 \u03b1\n\nChecked 61002 declarations with no errors",
+  "leanchecker_fresh": "exit 0",
+  "leanchecker_paranoid_fresh": "exit 0",
+  "archive_sha256": "ee73b3a44766692f82c97a8081bc3eb297cfc45665d964ad75b11919716b6837",
+  "elapsed_seconds": 1593.68,
+  "mode": "full-4stage-2kernel-replay"
+}

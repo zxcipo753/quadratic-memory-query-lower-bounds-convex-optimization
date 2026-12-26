@@ -48,7 +48,7 @@
 
 \title{The Memory Threshold for Query-Optimal First-Order Convex Minimization}
 \author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
-\date{December 24, 2026; expanded December 25, 2026}
+\date{December 24, 2026}
 
 \begin{document}
 \makeatletter
@@ -414,6 +414,8 @@ which data are available to the decoder. In the randomized proof a
 fresh label determines the hidden part of a partial objective. In
 the deterministic proof the hidden part changes in response to queries,
 and the decoder must identify the winning affine piece at every call.
+For the scope of the \hyperref[formalization]{Lean~4 formalization},
+see p.~\pageref{formalization}.
 
 \renewcommand{\theequation}{\thesection.\arabic{equation}}
 \section{Graph constraints and the cost of independent queries}\label{graph}
@@ -2478,12 +2480,91 @@ for $CD\ell^2$ bits and $D^a$ calls. Even for deterministic
 algorithms the lower bound here at this budget is only quadratic in
 $D$ up to logarithms.
 
+\clearpage
+\pdfbookmark[1]{Formalization}{formal}
+\phantomsection\label{formalization}
+\section*{Formalization}
+In the Lean~4 development, \texttt{SpecGate} lists thirteen propositions
+called gates. The theorem \texttt{verified\_bundle} in
+\texttt{MemoryQueryLB.MainTheorem} proves their conjunction.
+
+\topic{The memory threshold}
+Gate~07 combines three finite bounds for Theorem~\ref{th:threshold}.
+Gate~01 proves the query penalty in \eqref{eq:threshold} for
+$m\le c_*D^2S$. Gate~05 gives a lower bound of $cDS$ calls even
+with unrestricted state. Both hold for all sufficiently large $D$
+and $Z$, with absolute constants.
+
+Gate~06 proves Proposition~\ref{upperbound}. For $D\ge1$,
+$0<\eps<1/2$ and $Z\ge1$, a single deterministic algorithm uses
+at most $C_Q D(1+S)$ calls and $C_m D^2(1+S)$ persistent bits.
+Every query lies in the open unit ball. If the algorithm stops on a
+reply, the query ordinal and the finite state before that reply
+determine its output. Otherwise it decodes the final state when the
+budget runs out. For every globally convex
+$1$-Lipschitz loss and every valid adaptive choice of subgradients,
+the same algorithm guarantees
+\[
+ \|\widehat x\|\le1,\qquad
+ F(\widehat x)-F(x)\le\eps\quad\text{for every } \|x\|\le1 .
+\]
+No interior minimizer is needed. Under the minimizer promise, the
+same algorithm also meets the global error bound for every fixed
+subgradient rule.
+
+We deduce the asymptotic statement from these finite inequalities.
+As $D,Z\to\infty$, both entries of
+the minimum in \eqref{eq:threshold} diverge and $1+S\le2S$ eventually.
+Hence the optimal query order is $\Theta(DS)$ and the least memory
+order attaining it is $\Theta(D^2S)$ bits.
+
+\topic{Randomized tradeoffs}
+Gates~02 and~03 prove the two bounds of Theorem~\ref{th:rand}
+uniformly for integers $1\le P\le S/64$. The hypotheses are
+$m\le c_0'D^2P$ in \eqref{eq:long} and $K_P\le c_KD$ in
+\eqref{eq:short}, the latter holding eventually when $K_P=o(D)$.
+Gate~04 proves the $P=1$ corollary \eqref{eq:coarser}.
+The deduction of \eqref{eq:rand} at $\epsD$ is analytic.
+Gates~01--05 allow arbitrary random tapes and even an output
+computed from the last reply. They cover first-order queries on
+the original class and on smooth strictly convex losses, as well
+as local queries on the latter class.
+
+\topic{Rounding, probability and smoothing}
+Gates~08 and~09 prove Lemma~\ref{rounding}, the finite Gaussian
+tail bound underlying \eqref{goodnorm} and Lemma~\ref{row}.
+Gate~10 proves the smoothing, gap and locality estimates of
+\sect{convolution}. A radius-$u$ view determines the smoothed
+radius-$u/2$ view, which in turn determines the value and gradient
+at the center. The transfer to first-order lower bounds assumes
+the smooth local lower bound, proved within Gates~01--05.
+
+\topic{Partial results}
+For \sect{posterior}, Gate~11 proves XOR recovery, two finite
+ciphertext counts and $d^4\,2^{-d}\le1$ for $d\ge64$. The continuous
+posterior counterexample remains analytic. Gate~12 proves twelve
+auxiliary inequalities and identities from Sections~\ref{simple}--\ref{slices}.
+The multi-frame construction, Theorem~\ref{th:main},
+Corollary~\ref{cor:regimes} and \eqref{eq:coarsed} remain analytic,
+including the limited-tape, polynomial-accuracy and smooth local
+extensions of the deterministic lower bounds.
+
+Gate~13 exhibits a smooth loss and a first-order solver on a one-point
+probability space. It also proves one property of each of ten computable
+routines. For example, the score and sign inequalities hold whenever
+the rational sign search returns a vector. The statement gives no
+general guarantee that the search succeeds. These checks do not
+establish general executable correctness or equivalence to the
+real-valued constructions.
+
+\clearpage
 \appendix
 \titleformat{\section}{\Large\bfseries\color{ink}}{Appendix~\thesection}{0.65em}{}
 \section{Finite examples and their scope}\label{ledger}
-The proofs are analytic. The accompanying \texttt{verify.py}
+The separate Python script
+\href{https://github.com/zxcipo753/quadratic-memory-query-lower-bounds-convex-optimization/blob/8d370bb583761ef7f4ae33d85d01ac328b74d107/verify.py}{\texttt{verify.py}}
 uses rational arithmetic and sign comparisons involving square roots
-to illustrate some issues that arise in simulations.
+to illustrate issues in simulations. It lies outside the Lean development.
 
 \topic{Interpolation versus a fixed oracle}
 A finite transcript $(x_i,f_i,g_i)$ with $\|g_i\|\le1$ and
